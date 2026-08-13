@@ -7166,7 +7166,7 @@ html[data-device-profile="mobile-portrait"] body[data-page="battle"] .battle-top
 }
 
 
-/* v1.0.0 release: seven-piece memory tangram + embedded feedback survey */
+/* v1.0.1 release: seven-piece memory tangram + embedded feedback survey */
 .memory-puzzle-section {
   background: linear-gradient(145deg, rgba(15,38,40,.74), rgba(10,27,29,.72));
   border-color: rgba(232,202,140,.25);
@@ -7361,4 +7361,52 @@ html[data-device-profile="mobile-portrait"] body[data-page="battle"] .battle-top
   .memory-puzzle-piece span { min-width: 36px; min-height: 34px; padding: 4px 6px; font-size: 15px; }
   .feedback-embed-shell { min-height: 520px; }
   #feedback-frame { min-height: 620px; }
+}
+
+/* v1.0.1: restore an always-visible Zhuyin language switch on mobile battle screens. */
+html[data-device-profile="mobile-portrait"] body[data-page="battle"] {
+  --battle-topbar-height: 190px;
+}
+
+html[data-device-profile="mobile-portrait"] body[data-page="battle"] .topbar {
+  grid-template-rows: 34px 146px !important;
+  height: var(--battle-topbar-height) !important;
+  min-height: var(--battle-topbar-height) !important;
+}
+
+html[data-device-profile="mobile-portrait"] body[data-page="battle"] .battle-top-actions {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  grid-template-rows: 42px 48px 46px !important;
+  height: 146px !important;
+  min-height: 146px !important;
+  max-height: 146px !important;
+}
+
+html[data-device-profile="mobile-portrait"] body[data-page="battle"] .battle-top-actions .language-choice-group {
+  grid-column: 1 / -1 !important;
+  grid-row: 3 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: center;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 44px !important;
+  height: 44px !important;
+  padding: 3px !important;
+  gap: 4px !important;
+  box-sizing: border-box;
+}
+
+html[data-device-profile="mobile-portrait"] body[data-page="battle"] .battle-top-actions .language-choice-group .language-nav-button {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  height: 36px !important;
+  padding: 4px 3px !important;
+  font-size: 11px !important;
+  line-height: 1.1 !important;
+  white-space: nowrap !important;
 }
