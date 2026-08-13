@@ -1,6 +1,6 @@
 window.PROJECT_CONFIG = Object.freeze({
-  version: "2.31",
-  feedbackFormUrl: "",
+  version: "1.0.0",
+  feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScY9qDx1cpN-9PgVz10Nl_5JcyXv9uQQASdW1HakeoEk6m4gw/viewform?usp=header",
   officialLinks: Object.freeze([
     Object.freeze({
       label: "國家文化資產網｜屏東縣歷史建築謝氏宗祠",

@@ -1,5 +1,0 @@
-7818e58ac7e846a6904841edd91f1d7e8d369cd495b85ea1e95ff2dcdc7be6b3  index.html
-fffe36aeed0206ebfb062f15e05429bbb1326504d93e48825719a0f2bc0addfc  source-code/index.html
-8be75b5664cfb243233cdbb64af2d76a4b6f4d842544a5fc62c678019605b253  source-code/styles.css
-059838fcf7e8ecc549f4dd28e5e5c44af61da5d55ccf214cb1a840eb7d4db37e  source-code/js/cards.js
-10680549d38d6911eeeeec3776af3838b9b9f9ae5102db30a145cd5a43f5665b  source-code/js/game.js

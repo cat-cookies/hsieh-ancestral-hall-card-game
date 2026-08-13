@@ -10,7 +10,7 @@
   let answeredCorrectly = false;
   let standalone = false;
 
-  const T = {"close":"關閉","eyebrow":"牌局之外・文化資產深度學習","title":"選一條路，跟守藏者把細節看清楚","intro":"每一節都包含資料性質、完整解說、觀察重點、互動題目與延伸說明。題目由空間與構件基礎，逐步進入研究方法、數位轉譯與保存倫理。答錯時不會直接公布正解；七條支線完成後會拼成完整記憶圖，並可下載背景圖與學習獎狀。","choiceLabel":"選擇玩牌或完成支線","playChoice":"回到牌局結果","startPlay":"開始牌局","learnChoice":"繼續完成文化支線","puzzle":"記憶拼圖","completeTitle":"七條文化學習支線已完成","completeBody":"請輸入姓名，再下載謝氏宗祠完整背景圖與文化資產學習獎狀。","name":"姓名","namePlaceholder":"請輸入姓名","downloadBackground":"下載完整背景圖","downloadCertificate":"下載獎狀","endLearning":"結束學習並回首頁","backHub":"返回支線選單","questionTitle":"互動檢核","reveal":"顯示答案與說明","prev":"上一節","next":"下一節","finishBranch":"完成這條支線","done":"已完成","notDone":"尚未完成","start":"開始探索","source":"資料性質","facts":"觀察與理解","answerPrompt":"請選擇一個答案。","correct":"答對了。","tryAgain":"這個答案還不完整。請先根據上方解說與觀察重點再想一次；若仍不確定，再自行按「顯示答案與說明」。","backgroundFilename":"謝氏宗祠完整背景圖.png","enterName":"請先輸入姓名。","generating":"正在製作獎狀……","failed":"獎狀產生失敗，請重新整理後再試。","generated":"獎狀已產生。","certificateTitle":"謝氏宗祠文化資產學習獎狀","certificateEnglish":"HERITAGE LEARNING CERTIFICATE","certify":"茲證明","certificateBody":"已完成空間格局、建築裝飾、祭祀文字、地方記憶、研究方法、數位轉譯與保存倫理七條文化學習支線。","completedDate":"完成日期","certificateMotto":"理解建築，也理解人、儀式與地方記憶如何共同保存。","certificateFilename":"謝氏宗祠文化資產學習獎狀"};
+  const T = {"close":"關閉","eyebrow":"牌局之外・文化資產深度學習","title":"選一條路，跟守藏者把細節看清楚","intro":"每一節都包含資料性質、完整解說、觀察重點、互動題目與延伸說明。題目由空間與構件基礎，逐步進入研究方法、數位轉譯與保存倫理。答錯時不會直接公布正解；七條支線完成後會拼成完整的記憶七巧板，並可下載背景圖與學習獎狀。","choiceLabel":"選擇玩牌或完成支線","playChoice":"回到牌局結果","startPlay":"開始牌局","learnChoice":"繼續完成文化支線","puzzle":"記憶七巧板","puzzleHint":"七片對應七條文化支線；可直接點選任一片開始探索，完成後會逐片顯示宗祠實景。","completeTitle":"七條文化學習支線已完成","completeBody":"請輸入姓名，再下載謝氏宗祠完整背景圖與文化資產學習獎狀。","name":"姓名","namePlaceholder":"請輸入姓名","downloadBackground":"下載完整背景圖","downloadCertificate":"下載獎狀","endLearning":"結束學習並回首頁","backHub":"返回支線選單","questionTitle":"互動檢核","reveal":"顯示答案與說明","prev":"上一節","next":"下一節","finishBranch":"完成這條支線","done":"已完成","notDone":"尚未完成","start":"開始探索","source":"資料性質","facts":"觀察與理解","answerPrompt":"請選擇一個答案。","correct":"答對了。","tryAgain":"這個答案還不完整。請先根據上方解說與觀察重點再想一次；若仍不確定，再自行按「顯示答案與說明」。","backgroundFilename":"謝氏宗祠完整背景圖.png","enterName":"請先輸入姓名。","generating":"正在製作獎狀……","failed":"獎狀產生失敗，請重新整理後再試。","generated":"獎狀已產生。","certificateTitle":"謝氏宗祠文化資產學習獎狀","certificateEnglish":"HERITAGE LEARNING CERTIFICATE","certify":"茲證明","certificateBody":"已完成空間格局、建築裝飾、祭祀文字、地方記憶、研究方法、數位轉譯與保存倫理七條文化學習支線。","completedDate":"完成日期","certificateMotto":"理解建築，也理解人、儀式與地方記憶如何共同保存。","certificateFilename":"謝氏宗祠文化資產學習獎狀"};
 
   function safeGet(key, fallback = null) { try { return localStorage.getItem(key) ?? fallback; } catch { return fallback; } }
   function safeSet(key, value) { try { localStorage.setItem(key, value); } catch {} }
@@ -45,6 +45,7 @@
           <div class="heritage-branch-grid" id="heritage-branch-grid"></div>
           <section class="memory-puzzle-section">
             <div class="memory-puzzle-heading"><strong>${T.puzzle}</strong><span id="memory-puzzle-count">0／7</span></div>
+            <p class="memory-puzzle-hint">${T.puzzleHint}</p>
             <div class="memory-puzzle-grid" id="memory-puzzle-grid"></div>
           </section>
           <section class="heritage-completion-panel hidden" id="heritage-completion-panel">
@@ -136,18 +137,33 @@
         <span><strong>${branch.title}</strong><small>${branch.subtitle}</small></span>
         <b>${completed.has(branch.id) ? T.done : T.start}</b>
       </button>`).join("");
+
     const puzzle = $("#memory-puzzle-grid");
-    const puzzleColumns = 3;
-    const puzzleRows = Math.ceil(branches.length / puzzleColumns);
-    puzzle.style.setProperty("--puzzle-columns", puzzleColumns);
-    puzzle.style.setProperty("--puzzle-rows", puzzleRows);
+    const tangramPieces = [
+      { clip: "polygon(0 0, 50% 0, 50% 50%)", markerX: 34, markerY: 16 },
+      { clip: "polygon(50% 0, 100% 0, 50% 50%)", markerX: 66, markerY: 16 },
+      { clip: "polygon(100% 0, 100% 50%, 50% 50%)", markerX: 84, markerY: 34 },
+      { clip: "polygon(100% 50%, 100% 100%, 50% 50%)", markerX: 84, markerY: 66 },
+      { clip: "polygon(100% 100%, 50% 100%, 50% 50%)", markerX: 66, markerY: 84 },
+      { clip: "polygon(50% 100%, 0 100%, 50% 50%)", markerX: 34, markerY: 84 },
+      { clip: "polygon(0 100%, 0 0, 50% 50%)", markerX: 16, markerY: 50 }
+    ];
+
     puzzle.innerHTML = branches.map((branch, index) => {
-      const column = index % puzzleColumns;
-      const row = Math.floor(index / puzzleColumns);
-      const x = puzzleColumns === 1 ? 0 : (column / (puzzleColumns - 1)) * 100;
-      const y = puzzleRows === 1 ? 0 : (row / (puzzleRows - 1)) * 100;
-      return `<div class="memory-puzzle-piece ${completed.has(branch.id) ? "revealed" : ""}" style="--piece-x:${x}%;--piece-y:${y}%;--piece-bg-x:${puzzleColumns * 100}%;--piece-bg-y:${puzzleRows * 100}%" aria-label="${branch.title}: ${completed.has(branch.id) ? T.done : T.notDone}"><span>${completed.has(branch.id) ? branch.icon : "?"}</span></div>`;
+      const piece = tangramPieces[index];
+      const status = completed.has(branch.id) ? T.done : T.notDone;
+      return `<button class="memory-puzzle-piece ${completed.has(branch.id) ? "revealed" : ""}" data-branch="${branch.id}" type="button" style="--piece-clip:${piece.clip};--marker-x:${piece.markerX}%;--marker-y:${piece.markerY}%;--piece-index:${index}" aria-label="${branch.title}: ${status}" title="${branch.title}｜${status}"><span aria-hidden="true"><em>${branch.icon}</em><small>${index + 1}</small></span></button>`;
     }).join("");
+
+    let legend = $("#memory-puzzle-legend");
+    if (!legend) {
+      legend = document.createElement("div");
+      legend.id = "memory-puzzle-legend";
+      legend.className = "memory-puzzle-legend";
+      puzzle.insertAdjacentElement("afterend", legend);
+    }
+    legend.innerHTML = branches.map((branch, index) => `<button class="memory-puzzle-legend-item ${completed.has(branch.id) ? "completed" : ""}" data-branch="${branch.id}" type="button"><span>${index + 1}</span><b>${branch.icon} ${branch.title}</b><small>${completed.has(branch.id) ? T.done : T.notDone}</small></button>`).join("");
+
     $("#memory-puzzle-count").textContent = `${completed.size}／${branches.length}`;
     $("#heritage-completion-panel").classList.toggle("hidden", completed.size !== branches.length);
     const playChoiceButton = $("#heritage-return-play");

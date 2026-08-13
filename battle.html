@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&amp;display=block" rel="stylesheet"/>
-<link href="styles.css?v=2.31" rel="stylesheet"/>
+<link href="styles.css?v=1.0.0" rel="stylesheet"/>
 </head>
 <body data-locale="zh" data-page="battle">
 <div class="site-shell">
@@ -27,8 +27,9 @@
 <button class="ghost-button" id="rules-button" type="button">遊戲指南</button>
 <button class="ghost-button" id="cards-button" type="button">卡牌總覽</button>
 <button class="ghost-button" id="sources-button" type="button">資料來源</button>
+<button class="ghost-button" data-feedback-open type="button">回饋問卷</button>
 <button class="ghost-button" id="audio-settings-button" type="button">音訊設定</button>
-<button aria-pressed="true" class="ghost-button" id="sound-toggle" type="button">聲音：強</button>
+<button aria-pressed="true" class="ghost-button" id="sound-toggle" type="button">聲音：開</button>
 
 
 <button class="ghost-button danger-button" id="end-game-button" type="button">結束遊戲</button><button class="ghost-button" id="restart-button" type="button">重開本局</button>
@@ -203,7 +204,7 @@
 </div>
 </div>
 <div class="opening-progress" id="opening-progress"></div>
-<div class="audio-unlock-row"><button class="secondary-button audio-unlock-button" id="audio-unlock-button" type="button">點一下啟用較清楚的音效</button></div>
+<div class="audio-unlock-row"><button class="secondary-button audio-unlock-button" id="audio-unlock-button" type="button">啟用背景音樂與自然環境音</button></div>
 <div class="modal-actions opening-actions">
 <button class="secondary-button" id="opening-prev" type="button">上一幕</button>
 <button class="secondary-button" id="opening-skip" type="button">略過導覽</button>
@@ -262,7 +263,7 @@
 <h2 id="game-over-title">你完成了宗祠牌局</h2>
 <div class="result-score" id="game-over-score">2 ： 1</div>
 <p id="game-over-detail"></p>
-<div class="modal-actions game-over-actions"><button class="primary-button" id="heritage-journey-button" type="button">完成文化支線學習</button><a class="secondary-button" href="https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20180723000005" rel="noreferrer" target="_blank">深入了解文化資產</a><button class="secondary-button" id="feedback-button" type="button">提供遊玩回饋</button><button class="secondary-button" id="play-again" type="button">再玩一場</button><button class="secondary-button danger-button" id="game-over-end" type="button">結束遊戲</button></div>
+<div class="modal-actions game-over-actions"><button class="primary-button" id="heritage-journey-button" type="button">完成文化支線學習</button><a class="secondary-button" href="https://nchdb.boch.gov.tw/assets/overview/historicalBuilding/20180723000005" rel="noreferrer" target="_blank">深入了解文化資產</a><button class="secondary-button" id="feedback-button" data-feedback-open type="button">提供遊玩回饋</button><button class="secondary-button" id="play-again" type="button">再玩一場</button><button class="secondary-button danger-button" id="game-over-end" type="button">結束遊戲</button></div>
 </div>
 </div>
 <div aria-labelledby="audio-modal-title" aria-modal="true" class="modal hidden" id="audio-modal" role="dialog">
@@ -270,37 +271,37 @@
 <button aria-label="關閉" class="modal-close" data-close="#audio-modal" type="button">×</button>
 <p class="eyebrow">音訊控制</p>
 <h2 id="audio-modal-title">聲音設定</h2>
-<p class="audio-panel-intro">可分別調整總音量、環境音、遊戲效果與敘事提示音，並可快速靜音。</p>
+<p class="audio-panel-intro">可分別調整總音量、背景音樂與自然環境音、遊戲效果及敘事提示音，並可快速靜音。</p>
 <div class="audio-settings-grid">
 <div class="audio-setting-item audio-master-item">
 <div class="audio-setting-head">
 <strong>總音量</strong>
-<b id="audio-master-value">140%</b>
+<b id="audio-master-value">100%</b>
 </div>
-<input id="audio-master-range" max="200" min="0" step="1" type="range" value="140"/>
+<input id="audio-master-range" max="200" min="0" step="1" type="range" value="100"/>
 </div>
 <div class="audio-setting-item">
 <div class="audio-setting-head">
-<strong>環境音</strong>
-<b id="audio-ambient-value">125%</b>
+<strong>背景音樂與自然環境音</strong>
+<b id="audio-ambient-value">100%</b>
 </div>
-<input id="audio-ambient-range" max="200" min="0" step="1" type="range" value="125"/>
-<small>風聲、蟲鳴、祭儀感鈴音</small>
+<input id="audio-ambient-range" max="200" min="0" step="1" type="range" value="100"/>
+<small>傳統器樂搭配蟬鳴與林間鳥聲</small>
 </div>
 <div class="audio-setting-item">
 <div class="audio-setting-head">
 <strong>遊戲效果</strong>
-<b id="audio-effects-value">150%</b>
+<b id="audio-effects-value">100%</b>
 </div>
-<input id="audio-effects-range" max="200" min="0" step="1" type="range" value="150"/>
+<input id="audio-effects-range" max="200" min="0" step="1" type="range" value="100"/>
 <small>出牌、PASS、領主能力、組合技與結算提示</small>
 </div>
 <div class="audio-setting-item">
 <div class="audio-setting-head">
 <strong>敘事提示</strong>
-<b id="audio-story-value">135%</b>
+<b id="audio-story-value">100%</b>
 </div>
-<input id="audio-story-range" max="200" min="0" step="1" type="range" value="135"/>
+<input id="audio-story-range" max="200" min="0" step="1" type="range" value="100"/>
 <small>開場導覽、轉場提示與故事語氣</small>
 </div>
 </div>
@@ -479,33 +480,25 @@
 </aside>
 
 <div aria-labelledby="feedback-title" aria-modal="true" class="modal hidden" id="feedback-modal" role="dialog">
-<div class="modal-panel feedback-panel">
+<div class="modal-panel feedback-panel feedback-embed-panel">
 <button aria-label="關閉" class="modal-close" id="feedback-close" type="button">×</button>
-<p class="eyebrow">精簡玩家回饋</p>
-<h2 id="feedback-title">協助改善文化內容與操作流程</h2>
-<p class="feedback-privacy-note">不蒐集姓名、電話或電子郵件。未設定外部 Google 表單時，資料只儲存在目前裝置，可下載為 CSV 供專案整理。</p>
-<form id="feedback-form">
-<div class="feedback-grid">
-<label>年齡層<select id="feedback-age"><option value="">不提供</option><option>12歲以下</option><option>13–17歲</option><option>18–39歲</option><option>40–64歲</option><option>65歲以上</option></select></label>
-<label>玩家身分<select id="feedback-identity"><option value="">不提供</option><option>一般民眾</option><option>學生</option><option>教育或研究工作者</option><option>文化資產相關人員</option><option>其他</option></select></label>
-<label>內容容易理解嗎？<select id="feedback-comprehension"><option value="">請選擇</option><option value="1">1｜非常困難</option><option value="2">2｜較困難</option><option value="3">3｜普通</option><option value="4">4｜容易</option><option value="5">5｜非常容易</option></select></label>
+<p class="eyebrow">遊戲回饋問卷</p>
+<h2 id="feedback-title">分享你的遊玩經驗</h2>
+<p class="feedback-privacy-note">問卷已直接內嵌於遊戲中。若瀏覽器限制顯示，可使用下方按鈕另開 Google 表單。</p>
+<div class="feedback-embed-shell">
+<iframe id="feedback-frame" title="謝氏宗祠・宗族牌局回饋問卷" loading="lazy" referrerpolicy="strict-origin-when-cross-origin"></iframe>
 </div>
-<label>最喜歡的部分<textarea id="feedback-favorite" maxlength="500" placeholder="例如：文化支線、卡牌組合、拼圖或獎狀"></textarea></label>
-<label>最需要修改的地方<textarea id="feedback-suggestion" maxlength="800" placeholder="請描述看不懂、按不到、字太小或規則不清楚之處"></textarea></label>
-<div aria-live="polite" class="feedback-status" id="feedback-status"></div>
 <div class="modal-actions">
-<button class="primary-button" type="submit">儲存回饋</button>
-<button class="secondary-button" disabled id="feedback-download" type="button">下載回饋紀錄</button>
-<a class="secondary-button hidden" id="feedback-external" rel="noreferrer" target="_blank"></a>
-</div>
-</form>
+<a class="secondary-button" id="feedback-external" rel="noreferrer" target="_blank">另開回饋問卷</a>
+<button class="primary-button" data-feedback-close type="button">關閉</button>
 </div>
 </div>
-<div aria-labelledby="end-game-title" aria-modal="true" class="modal hidden locked" id="end-game-modal" role="dialog"><div class="modal-panel confirm-panel"><p class="eyebrow">遊戲控制</p><h2 id="end-game-title">確定結束目前遊戲？</h2><p>目前這一局的進度不會保存；已完成的文化支線仍會保留在此裝置。</p><div class="modal-actions"><button class="secondary-button" id="end-game-cancel" type="button">繼續遊戲</button><button class="primary-button danger-button" id="end-game-confirm" type="button">結束並回首頁</button></div></div></div><script src="js/project-config.js?v=2.31"></script>
-<script src="js/cards.js?v=2.31"></script>
-<script src="js/catalog.js?v=2.31"></script>
-<script src="js/game.js?v=2.31"></script>
-<script src="js/heritage-journey.js?v=2.31"></script>
-<script src="js/feedback.js?v=2.31"></script>
-<script src="js/accessibility.js?v=2.31"></script><script src="js/layout-calibration.js?v=2.31"></script></body>
+</div>
+<div aria-labelledby="end-game-title" aria-modal="true" class="modal hidden locked" id="end-game-modal" role="dialog"><div class="modal-panel confirm-panel"><p class="eyebrow">遊戲控制</p><h2 id="end-game-title">確定結束目前遊戲？</h2><p>目前這一局的進度不會保存；已完成的文化支線仍會保留在此裝置。</p><div class="modal-actions"><button class="secondary-button" id="end-game-cancel" type="button">繼續遊戲</button><button class="primary-button danger-button" id="end-game-confirm" type="button">結束並回首頁</button></div></div></div><script src="js/project-config.js?v=1.0.0"></script>
+<script src="js/cards.js?v=1.0.0"></script>
+<script src="js/catalog.js?v=1.0.0"></script>
+<script src="js/game.js?v=1.0.0"></script>
+<script src="js/heritage-journey.js?v=1.0.0"></script>
+<script src="js/feedback.js?v=1.0.0"></script>
+<script src="js/accessibility.js?v=1.0.0"></script><script src="js/layout-calibration.js?v=1.0.0"></script></body>
 </html>

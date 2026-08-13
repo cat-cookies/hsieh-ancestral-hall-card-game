@@ -1,4 +1,4 @@
-/* Hsieh Ancestral Hall Heritage Card Game v2.31 — final consistency, content, and balance data */
+/* Hsieh Ancestral Hall Heritage Card Game v1.0.0 — final consistency, content, and balance data */
 window.GAME_DATA = {
   "rows": {
     "space": {

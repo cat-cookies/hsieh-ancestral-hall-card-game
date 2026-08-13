@@ -129,7 +129,7 @@
     }
   };
   let audioContext = null;
-  let audioNoiseBuffer = null;
+  let recordedAmbient = null;
   let cardEffectTooltip = null;
 
   const $ = (selector) => document.querySelector(selector);
@@ -282,10 +282,10 @@
     initialized: false,
     soundEnabled: safeStorage.get("hsiehCardGameSound") !== "0",
     soundSettings: {
-      master: loadNormalizedSetting("hsiehCardGameMasterVolume", 1.4),
-      ambient: loadNormalizedSetting("hsiehCardGameAmbientVolume", 1.25),
-      effects: loadNormalizedSetting("hsiehCardGameEffectsVolume", 1.5),
-      story: loadNormalizedSetting("hsiehCardGameStoryVolume", 1.35)
+      master: loadNormalizedSetting("hsiehCardGameMasterVolume", 1.0),
+      ambient: loadNormalizedSetting("hsiehCardGameAmbientVolume", 1.0),
+      effects: loadNormalizedSetting("hsiehCardGameEffectsVolume", 1.0),
+      story: loadNormalizedSetting("hsiehCardGameStoryVolume", 1.0)
     },
     opening: {
       index: 0,
@@ -397,7 +397,7 @@
   function renderSoundToggle() {
     const button = $("#sound-toggle");
     if (!button) return;
-    button.textContent = `聲音：${state.soundEnabled ? "強" : "關"}`;
+    button.textContent = `聲音：${state.soundEnabled ? "開" : "關"}`;
     button.setAttribute("aria-pressed", state.soundEnabled ? "true" : "false");
   }
 
@@ -432,136 +432,62 @@
     state.soundSettings[key] = normalized;
     persistSoundSettings();
     renderAudioSettings();
+    applyRecordedAmbientVolume();
   }
 
   function resetAudioSettings() {
-    state.soundSettings = { master: 1.4, ambient: 1.25, effects: 1.5, story: 1.35 };
+    state.soundSettings = { master: 1.0, ambient: 1.0, effects: 1.0, story: 1.0 };
     persistSoundSettings();
     renderAudioSettings();
+    applyRecordedAmbientVolume();
     playSound("ui");
   }
 
   function migrateAudioSettings() {
     const version = Number.parseInt(safeStorage.get("hsiehCardGameAudioProfile") || "0", 10);
-    if (version >= 4) return;
-    state.soundSettings = { master: 1.4, ambient: 1.25, effects: 1.5, story: 1.35 };
+    if (version >= 5) return;
+    state.soundSettings = { master: 1.0, ambient: 1.0, effects: 1.0, story: 1.0 };
     persistSoundSettings();
-    safeStorage.set("hsiehCardGameAudioProfile", "4");
+    safeStorage.set("hsiehCardGameAudioProfile", "5");
   }
 
-  function createNoiseBuffer(ctx) {
-    const length = ctx.sampleRate * 2;
-    const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
-    const channel = buffer.getChannelData(0);
-    for (let i = 0; i < length; i += 1) {
-      channel[i] = Math.random() * 2 - 1;
-    }
-    return buffer;
-  }
-
-  function getNoiseBuffer(ctx) {
-    if (!audioNoiseBuffer || audioNoiseBuffer.sampleRate !== ctx.sampleRate) {
-      audioNoiseBuffer = createNoiseBuffer(ctx);
-    }
-    return audioNoiseBuffer;
-  }
-
-  function playWindGust(duration = 1.8, gainAmount = 0.006) {
-    if (!state.soundEnabled) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const resolvedGain = gainAmount * currentCategoryVolume("ambient") * 3.2;
-    if (resolvedGain <= 0.00015) return;
-    const source = ctx.createBufferSource();
-    source.buffer = getNoiseBuffer(ctx);
-    source.loop = true;
-    const filter = ctx.createBiquadFilter();
-    filter.type = "lowpass";
-    filter.frequency.setValueAtTime(520, ctx.currentTime);
-    const gain = ctx.createGain();
-    const now = ctx.currentTime + 0.01;
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(resolvedGain, now + 0.35);
-    gain.gain.linearRampToValueAtTime(resolvedGain * 0.55, now + duration * 0.6);
-    gain.gain.linearRampToValueAtTime(0.0001, now + duration);
-    source.connect(filter).connect(gain).connect(ctx.destination);
-    source.start(now);
-    source.stop(now + duration + 0.04);
-  }
-
-  function playCricketCluster(count = 3) {
-    if (!state.soundEnabled || currentCategoryVolume("ambient") <= 0.001) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime + 0.02;
-    for (let i = 0; i < count; i += 1) {
-      const base = 2600 + Math.random() * 1200;
-      playTone(ctx, now + i * 0.14, base, 0.035, "triangle", 0.0036, "ambient");
-      playTone(ctx, now + i * 0.14 + 0.02, base * 1.08, 0.03, "triangle", 0.003, "ambient");
-    }
-  }
-
-  function playRitualBell(style = "soft") {
-    if (!state.soundEnabled || currentCategoryVolume("ambient") <= 0.001) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime + 0.02;
-    const notes = style === "bright" ? [523.25, 659.25, 783.99] : [392, 523.25];
-    notes.forEach((freq, index) => playTone(ctx, now + index * 0.11, freq, 0.42, "sine", style === "bright" ? 0.024 : 0.018, "ambient"));
-  }
-
-  function playTempleDrum(style = "soft") {
-    if (!state.soundEnabled || currentCategoryVolume("ambient") <= 0.001) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime + 0.02;
-    const hit = (start, freq, gain) => {
-      playTone(ctx, start, freq, 0.22, "sine", gain, "ambient");
-      playTone(ctx, start + 0.01, freq * 0.5, 0.28, "triangle", gain * 0.75, "ambient");
+  function ensureRecordedAmbient() {
+    if (recordedAmbient) return recordedAmbient;
+    const createTrack = (src) => {
+      const audio = new Audio(src);
+      audio.loop = true;
+      audio.preload = "auto";
+      audio.playsInline = true;
+      return audio;
     };
-    if (style === "procession") {
-      hit(now, 110, 0.03);
-      hit(now + 0.22, 92, 0.028);
-      hit(now + 0.44, 82, 0.03);
-    } else {
-      hit(now, 96, 0.024);
-      hit(now + 0.3, 82, 0.02);
-    }
-  }
-
-  function playWoodClack(count = 2) {
-    if (!state.soundEnabled || currentCategoryVolume("ambient") <= 0.001) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime + 0.02;
-    for (let i = 0; i < count; i += 1) {
-      playTone(ctx, now + i * 0.12, 1300, 0.03, "square", 0.011, "ambient");
-      playTone(ctx, now + i * 0.12 + 0.01, 980, 0.04, "triangle", 0.008, "ambient");
-    }
-  }
-
-  function playMetalShimmer() {
-    if (!state.soundEnabled || currentCategoryVolume("ambient") <= 0.001) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime + 0.02;
-    [880, 1174.66, 1318.51, 1760].forEach((freq, index) => playTone(ctx, now + index * 0.05, freq, 0.34, "triangle", 0.01, "ambient"));
-  }
-
-  function playBackgroundMotif(mode = "opening") {
-    if (!state.soundEnabled || currentCategoryVolume("ambient") <= 0.001) return;
-    const ctx = getAudioContext();
-    if (!ctx) return;
-    const now = ctx.currentTime + 0.02;
-    const sequences = {
-      opening: [261.63, 329.63, 392.0, 493.88],
-      battle: [220.0, 293.66, 349.23, 440.0],
-      ending: [293.66, 392.0, 493.88, 587.33]
+    recordedAmbient = {
+      music: createTrack("assets/audio/chinese-music.mp3"),
+      nature: createTrack("assets/audio/cicadas-birds.mp3")
     };
-    const notes = sequences[mode] || sequences.opening;
-    notes.forEach((freq, index) => {
-      playTone(ctx, now + index * 0.38, freq, 0.34, index % 2 === 0 ? "triangle" : "sine", 0.0085, "ambient");
-      if (mode !== "battle") playTone(ctx, now + index * 0.38 + 0.08, freq * 1.5, 0.24, "sine", 0.0042, "ambient");
+    return recordedAmbient;
+  }
+
+  function ambientMixForMode(mode) {
+    if (mode === "ending") return { music: 0.18, nature: 0.80 };
+    if (mode === "battle") return { music: 0.14, nature: 0.85 };
+    return { music: 0.16, nature: 0.95 };
+  }
+
+  function applyRecordedAmbientVolume() {
+    if (!recordedAmbient) return;
+    const factor = state.soundEnabled ? Math.max(0, currentCategoryVolume("ambient")) : 0;
+    const mix = ambientMixForMode(state.ambient.mode || "opening");
+    recordedAmbient.music.volume = Math.min(1, mix.music * factor);
+    recordedAmbient.nature.volume = Math.min(1, mix.nature * factor);
+  }
+
+  function playRecordedAmbient() {
+    if (!state.soundEnabled || !state.ambient.mode) return;
+    const tracks = ensureRecordedAmbient();
+    applyRecordedAmbientVolume();
+    [tracks.music, tracks.nature].forEach((track) => {
+      const promise = track.play();
+      if (promise && typeof promise.catch === "function") promise.catch(() => {});
     });
   }
 
@@ -570,51 +496,23 @@
       clearTimeout(state.ambient.timer);
       state.ambient.timer = null;
     }
+    if (recordedAmbient) {
+      recordedAmbient.music.pause();
+      recordedAmbient.nature.pause();
+    }
     state.ambient.mode = null;
   }
 
-  function ambientPulse() {
-    if (!state.soundEnabled || !state.ambient.mode) return;
-    const mode = state.ambient.mode;
-    if (mode === "opening") {
-      playBackgroundMotif("opening");
-      playWindGust(2.4, 0.0082);
-      if (Math.random() < 0.72) playCricketCluster(2 + Math.floor(Math.random() * 3));
-      if (Math.random() < 0.35) playWoodClack(2);
-      if (Math.random() < 0.38) playRitualBell("soft");
-    } else if (mode === "battle") {
-      playBackgroundMotif("battle");
-      playWindGust(1.9, 0.0072);
-      if (Math.random() < 0.76) playCricketCluster(2 + Math.floor(Math.random() * 3));
-      if (Math.random() < 0.28) playWoodClack(2 + Math.floor(Math.random() * 2));
-      if (Math.random() < 0.22) playTempleDrum("soft");
-      if (Math.random() < 0.18) playRitualBell("soft");
-    } else if (mode === "ending") {
-      playBackgroundMotif("ending");
-      playWindGust(2.1, 0.0078);
-      if (Math.random() < 0.46) playCricketCluster(2);
-      playTempleDrum("procession");
-      playRitualBell("bright");
-      if (Math.random() < 0.7) playMetalShimmer();
-    }
-    const delay = mode === "battle"
-      ? 5200 + Math.random() * 2800
-      : mode === "opening"
-        ? 4300 + Math.random() * 2400
-        : 4700 + Math.random() * 2200;
-    state.ambient.timer = setTimeout(ambientPulse, delay);
-  }
-
   function startAmbient(mode) {
+    state.ambient.mode = mode;
     if (!state.soundEnabled) {
-      stopAmbient();
-      state.ambient.mode = mode;
+      if (recordedAmbient) {
+        recordedAmbient.music.pause();
+        recordedAmbient.nature.pause();
+      }
       return;
     }
-    if (state.ambient.mode === mode && state.ambient.timer) return;
-    stopAmbient();
-    state.ambient.mode = mode;
-    ambientPulse();
+    playRecordedAmbient();
   }
 
   function syncAmbientToPhase() {
@@ -2618,7 +2516,7 @@
       setSoundEnabled(true);
       unlockAudioContext();
       playSound("combo");
-      $("#audio-unlock-button").textContent = "聲音已啟用";
+      $("#audio-unlock-button").textContent = "背景音樂與自然環境音已啟用";
       $("#audio-unlock-button").disabled = true;
       startAmbient("opening");
     });
