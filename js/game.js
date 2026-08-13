@@ -1186,7 +1186,10 @@
     hideCardEffectTooltip();
     stopAmbient();
     clearOpeningTimer();
-    window.location.href = "index.html";
+    const target = /zhuyin/i.test(window.location.pathname) || document.body?.classList?.contains("zhuyin-mode")
+      ? "index-zhuyin.html"
+      : "index.html";
+    window.location.href = target;
   }
 
   function goHome() {

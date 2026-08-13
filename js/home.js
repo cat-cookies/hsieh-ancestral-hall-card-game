@@ -136,11 +136,18 @@
     scheduleHomeIntro();
   }
 
+  function currentBattlePage() {
+    const locale = document.body?.dataset?.locale || "zh";
+    return locale === "zh-bopomofo" || document.body?.classList?.contains("zhuyin-mode")
+      ? "battle-zhuyin.html"
+      : "battle.html";
+  }
+
   function updateBattleLink() {
     const difficulty = $("#difficulty-select")?.value || "normal";
     const params = new URLSearchParams({ leader: selectedLeader, difficulty });
     const link = $("#start-game");
-    if (link) link.href = `battle.html?${params.toString()}`;
+    if (link) link.href = `${currentBattlePage()}?${params.toString()}`;
   }
 
   function selectLeader(leaderId) {
@@ -272,6 +279,8 @@
   }
 
   function init() {
+    // Fail-safe: never leave the page shell hidden when no home-intro overlay exists.
+    if (!$("#home-intro-overlay")) document.body.classList.remove("home-intro-active");
     setupHomeViewportAdaptation();
     selectLeader("xieAn");
     renderStats();

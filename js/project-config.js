@@ -1,5 +1,5 @@
 window.PROJECT_CONFIG = Object.freeze({
-  version: "1.0.1",
+  version: "1.0.2",
   feedbackFormUrl: "https://docs.google.com/forms/d/e/1FAIpQLScY9qDx1cpN-9PgVz10Nl_5JcyXv9uQQASdW1HakeoEk6m4gw/viewform?usp=header",
   officialLinks: Object.freeze([
     Object.freeze({
