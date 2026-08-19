@@ -1207,7 +1207,7 @@
     const comboRule = $("#level-combo-rule");
     if (comboRule) {
       const combos = activeCombos();
-      const simpleCount = combos.filter((combo) => combo.cards.length === 2).length;
+      const simpleCount = combos.filter((combo) => (combo.requiresCards || []).length === 2).length;
       const advancedCount = combos.length - simpleCount;
       const hintText = config.hintMode === "full" ? "對戰中提供完整組合提示" : config.hintMode === "partial" ? "對戰中提供部分組合提示" : "對戰中不主動提示組合技";
       comboRule.textContent = `${config.labelZh}開放 ${combos.length} 組組合技，其中 ${simpleCount} 組為 2 張簡易組合、${advancedCount} 組為 3 至 4 張進階組合；${hintText}，完整條件可在本指南查閱。`;

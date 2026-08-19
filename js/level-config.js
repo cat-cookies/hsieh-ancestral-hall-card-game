@@ -1,4 +1,4 @@
-/* Hsieh Ancestral Hall card-game level configuration v1.1.0 */
+/* Hsieh Ancestral Hall card-game level configuration v1.1.1 */
 (() => {
   "use strict";
   const L1_CARDS = [

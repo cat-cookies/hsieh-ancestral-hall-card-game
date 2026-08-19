@@ -1182,7 +1182,7 @@
     const comboRule = $("#level-combo-rule");
     if (comboRule) {
       const combos = activeCombos();
-      const simpleCount = combos.filter((combo) => combo.cards.length === 2).length;
+      const simpleCount = combos.filter((combo) => (combo.requiresCards || []).length === 2).length;
       const advancedCount = combos.length - simpleCount;
       const hintText = config.hintMode === "full" ? "full proactive combo hints are shown" : config.hintMode === "partial" ? "partial combo hints are shown" : "combos are not proactively revealed during play";
       comboRule.textContent = `${config.labelEn} unlocks ${combos.length} heritage combos: ${simpleCount} two-card starter combos and ${advancedCount} three- to four-card advanced combos. ${hintText}; full conditions remain available in this Guide.`;
