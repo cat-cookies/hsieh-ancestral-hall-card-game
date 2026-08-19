@@ -3,6 +3,18 @@
   "use strict";
 
   const DATA = window.GAME_DATA;
+  const LEVELS = window.GAME_LEVEL_CONFIGS || {};
+  const levelConfig = (level = state?.selectedLevel || 1) => LEVELS[level] || LEVELS[1];
+  const activeCards = () => {
+    const config = levelConfig();
+    const allowed = new Set(config?.cardIds || DATA.cards.map((card) => card.id));
+    return DATA.cards.filter((card) => allowed.has(card.id));
+  };
+  const activeCombos = () => {
+    const config = levelConfig();
+    const allowed = new Set(config?.comboIds || DATA.combos.map((combo) => combo.id));
+    return DATA.combos.filter((combo) => allowed.has(combo.id));
+  };
   const ROW_ORDER = ["text", "decoration", "space"];
   const SIDE_LABEL = { player: "你", ai: "守藏者" };
   const CARD_ART_CACHE = new Map();
@@ -30,24 +42,24 @@
   ];
   const DIFFICULTY_PROFILES = {
     easy: {
-      openingTone: "簡單難度",
-      openingNote: "簡單模式的語氣較緩，像有人在旁邊陪你看。錯了也不急著追問，只讓路慢一點。",
+      openingTone: "較寬鬆守藏者",
+      openingNote: "守藏者保留較高隨機性與容錯空間，讓第一次遊玩的玩家有較多時間理解操作與卡牌關係。",
       guardianCaption: "說得不急，留的空白也多。",
       endingToneWin: "你在溫和的引路下，把地方看進了心裡。",
       endingToneLose: "這次腳步慢了些，但堂前還是留著一點光。",
       endingToneTie: "你已穩穩跟上地方導覽的步調。"
     },
     normal: {
-      openingTone: "普通難度",
-      openingNote: "普通模式語氣平穩，會一邊帶你看，一邊看你是否跟得上。該提醒的提醒，該留白的留白。",
+      openingTone: "一般守藏者",
+      openingNote: "守藏者採一般策略，開始考量即時分數、組合價值與資源保留。",
       guardianCaption: "話不多，但分量剛好。",
       endingToneWin: "你通過了這場審慎的對望，理解也被看見。",
       endingToneLose: "這一局還沒走到最裡面，但你已知道門往哪裡開。",
       endingToneTie: "你已與守藏者站在相近的步調裡。"
     },
     hard: {
-      openingTone: "困難難度",
-      openingNote: "困難模式的語氣收得更緊。守藏者不多說，但每一步都會看你是否真的看懂。",
+      openingTone: "高策略守藏者",
+      openingNote: "守藏者更重視後續組合、資源保留、PASS 時機與局勢判斷。",
       guardianCaption: "看得深，也問得深。",
       endingToneWin: "你在緊風裡站穩了，所以得到更深的回應。",
       endingToneLose: "這次還未能通過深處的門，但燈火沒有熄。",
@@ -189,8 +201,11 @@
   }
 
   function makeDeck(side) {
-    const cardById = new Map(DATA.cards.map((card) => [card.id, card]));
-    const simpleCombos = shuffle(DATA.combos.filter((combo) =>
+    const config = levelConfig();
+    const cards = activeCards();
+    const combos = activeCombos();
+    const cardById = new Map(cards.map((card) => [card.id, card]));
+    const simpleCombos = shuffle(combos.filter((combo) =>
       combo.level === "simple" && (combo.requiresCards || []).length === 2
     ));
     const openingIds = [];
@@ -205,7 +220,7 @@
 
     let guaranteedCombos = 0;
     simpleCombos.forEach((combo) => {
-      if (guaranteedCombos >= 2) return;
+      if (guaranteedCombos >= (config.guaranteedSimpleCombos || 2)) return;
       const ids = combo.requiresCards || [];
       if (ids.every((id) => !openingSet.has(id))) {
         ids.forEach(addOpeningCard);
@@ -213,33 +228,34 @@
       }
     });
 
-    const targets = { space: 4, decoration: 4, text: 3, effect: 1 };
+    const targets = { ...(config.openingTargets || { space: 4, decoration: 4, text: 3, effect: 1 }) };
     const countOpeningTypes = () => openingIds.reduce((counts, id) => {
       const type = cardById.get(id)?.type;
       if (type) counts[type] = (counts[type] || 0) + 1;
       return counts;
     }, { space: 0, decoration: 0, text: 0, effect: 0 });
 
-    const available = shuffle(DATA.cards.filter((card) => !openingSet.has(card.id)));
-    while (openingIds.length < 12 && available.length) {
+    const available = shuffle(cards.filter((card) => !openingSet.has(card.id)));
+    while (openingIds.length < config.openingHand && available.length) {
       const counts = countOpeningTypes();
       const neededTypes = Object.keys(targets).sort((a, b) =>
         (targets[b] - (counts[b] || 0)) - (targets[a] - (counts[a] || 0))
       );
-      let index = available.findIndex((card) =>
-        neededTypes.some((type) => type === card.type && (counts[type] || 0) < targets[type])
-      );
-      if (index < 0) index = 0;
+      let index = available.findIndex((card) => {
+        if (card.type === "effect" && (counts.effect || 0) >= (config.maxOpeningEffects ?? 1)) return false;
+        return neededTypes.some((type) => type === card.type && (counts[type] || 0) < targets[type]);
+      });
+      if (index < 0) index = available.findIndex((card) => card.type !== "effect" || (counts.effect || 0) < (config.maxOpeningEffects ?? 1));
+      if (index < 0) break;
       const [card] = available.splice(index, 1);
       addOpeningCard(card.id);
     }
 
     const openingCards = shuffle(openingIds.map((id) => ({ ...cardById.get(id), uid: uid(side, id) })));
-    const remainder = shuffle(DATA.cards
+    const remainder = shuffle(cards
       .filter((card) => !openingSet.has(card.id))
       .map((card) => ({ ...card, uid: uid(side, card.id) })));
 
-    // drawCards uses pop(); place the balanced opening bundle at the end of the deck.
     return [...remainder, ...openingCards];
   }
 
@@ -261,7 +277,8 @@
   const state = {
     phase: "start",
     selectedLeaderId: "xieAn",
-    selectedDifficulty: "normal",
+    selectedLevel: 1,
+    selectedDifficulty: "easy",
     player: null,
     ai: null,
     round: 1,
@@ -770,7 +787,7 @@
     const scene = OPENING_SCENES[state.opening.index];
     const profile = getDifficultyProfile();
     $("#opening-slide-counter").textContent = `${String(state.opening.index + 1).padStart(2, "0")} / ${String(OPENING_SCENES.length).padStart(2, "0")}`;
-    if ($("#opening-difficulty-tone")) $("#opening-difficulty-tone").textContent = `難度：${DATA.difficultyLabels[state.selectedDifficulty]}`;
+    if ($("#opening-difficulty-tone")) $("#opening-difficulty-tone").textContent = levelConfig().labelZh;
     $("#opening-scene-kicker").textContent = scene.kicker;
     $("#opening-title").textContent = scene.title;
     $("#opening-scene-body").textContent = scene.body;
@@ -1022,7 +1039,7 @@
 
     while (progress) {
       progress = false;
-      DATA.combos.forEach((combo) => {
+      activeCombos().forEach((combo) => {
         if (activeIds.has(combo.id)) return;
         const cardsOk = (combo.requiresCards || []).every((id) => hasCard(board, id));
         const combosOk = (combo.requiresCombos || []).every((id) => activeIds.has(id));
@@ -1168,13 +1185,33 @@
     });
   }
 
-  function getDifficulty() {
-    return $("#difficulty-select")?.value || state.selectedDifficulty || "normal";
+  function getSelectedLevel() {
+    return state.selectedLevel || 1;
   }
 
   function updateDifficultyBadge() {
-    const difficulty = state.selectedDifficulty;
-    $("#difficulty-badge").textContent = `難度：${DATA.difficultyLabels[difficulty] || difficulty}`;
+    const config = levelConfig();
+    $("#difficulty-badge").textContent = config.labelZh;
+    const toolbar = document.querySelector(".toolbar-text");
+    if (toolbar) {
+      toolbar.textContent = config.hintMode === "full"
+        ? "等級一提供完整組合提示；需要更多說明時，可使用「遊戲指南」或「卡牌總覽」。"
+        : config.hintMode === "partial"
+          ? "等級二只提供部分組合提示；詳細配對仍可在「遊戲指南」查閱。"
+          : "本等級對戰中不主動提示組合技；需要協助時，可使用「遊戲指南」或「卡牌總覽」。";
+    }
+    const openingRule = $("#level-opening-rule");
+    if (openingRule) {
+      openingRule.textContent = `${config.labelZh}起手 ${config.openingHand} 張，第一輪最多換 ${config.initialMulligan} 張；第二、三輪各補 ${config.roundDraw} 張，並可再換 ${config.roundMulligan} 張。各級均保障至少 ${config.guaranteedSimpleCombos} 組可完成的 2 張簡易組合。`;
+    }
+    const comboRule = $("#level-combo-rule");
+    if (comboRule) {
+      const combos = activeCombos();
+      const simpleCount = combos.filter((combo) => combo.cards.length === 2).length;
+      const advancedCount = combos.length - simpleCount;
+      const hintText = config.hintMode === "full" ? "對戰中提供完整組合提示" : config.hintMode === "partial" ? "對戰中提供部分組合提示" : "對戰中不主動提示組合技";
+      comboRule.textContent = `${config.labelZh}開放 ${combos.length} 組組合技，其中 ${simpleCount} 組為 2 張簡易組合、${advancedCount} 組為 3 至 4 張進階組合；${hintText}，完整條件可在本指南查閱。`;
+    }
   }
 
   function hideTransientLayers() {
@@ -1201,7 +1238,7 @@
 
   function startGame() {
     state.sessionId += 1;
-    state.selectedDifficulty = getDifficulty();
+    state.selectedDifficulty = levelConfig().aiDifficulty;
     const aiLeaderId = state.selectedLeaderId === "xieAn" ? "xieXuan" : "xieAn";
     state.player = makeSide("player", state.selectedLeaderId);
     state.ai = makeSide("ai", aiLeaderId);
@@ -1222,8 +1259,9 @@
     $("#culture-toast")?.classList.remove("show");
 
     hideTransientLayers();
-    drawCards("player", 12);
-    drawCards("ai", 12);
+    const config = levelConfig();
+    drawCards("player", config.openingHand);
+    drawCards("ai", config.openingHand);
 
     $("#start-screen")?.classList.add("hidden");
     $("#game-screen")?.classList.remove("hidden");
@@ -1232,11 +1270,13 @@
     renderAudioSettings();
     startAmbient("battle");
     guardianSpeak("mulligan");
-    addLog(`雙方各抽取 12 張平衡起始手牌；本場難度為${DATA.difficultyLabels[state.selectedDifficulty]}。`);
+    addLog(`雙方各抽取 ${config.openingHand} 張起始手牌；本場為${config.labelZh}。`);
     renderGame();
 
-    // 「開始牌局」固定直接進入換牌／戰鬥流程；新手教學改由獨立按鈕開啟。
-    showMulligan(4, "initial");
+    const beginMulligan = () => showMulligan(config.initialMulligan, "initial");
+    const tutorialSeen = safeStorage.get("hsiehCardGameTutorialSeen") === "1";
+    if (config.autoTutorial && !tutorialSeen) openTutorial(beginMulligan);
+    else beginMulligan();
   }
 
   function restartCurrentGame() {
@@ -1253,7 +1293,7 @@
     state.mulligan = { max, mode, selected: new Set() };
     const title = mode === "initial" ? "起手換牌" : `第 ${state.round} 輪補牌`;
     const description = mode === "initial"
-      ? "可選擇至多 4 張手牌換回牌庫。起手已保證至少具備兩組二張簡易組合的可能性。"
+      ? `可選擇至多 ${max} 張手牌換回牌庫。起手已保證至少具備兩組 2 張簡易組合的可能性。`
       : "本輪已依規則補牌，可再選擇至多 1 張手牌重抽。";
     $("#mulligan-title").textContent = title;
     $("#mulligan-description").textContent = description;
@@ -1308,7 +1348,7 @@
       return values[card.effectType] || 4;
     }
 
-    const simpleCombos = DATA.combos.filter((combo) => combo.level === "simple" && (combo.requiresCards || []).includes(card.id));
+    const simpleCombos = activeCombos().filter((combo) => combo.level === "simple" && (combo.requiresCards || []).includes(card.id));
     const synergy = simpleCombos.reduce((score, combo) => {
       const partners = (combo.requiresCards || []).filter((id) => id !== card.id);
       return score + (partners.some((id) => hand.some((other) => other.uid !== card.uid && other.id === id)) ? 1 : 0);
@@ -1575,7 +1615,7 @@
     const active = new Set(comboBonuses(board).map((combo) => combo.id));
     let score = 0;
 
-    DATA.combos.forEach((combo) => {
+    activeCombos().forEach((combo) => {
       if (active.has(combo.id)) return;
       const requiredCards = combo.requiresCards || [];
       const missingCards = requiredCards.filter((id) => !hasCard(board, id));
@@ -1893,11 +1933,12 @@
     });
 
     state.round += 1;
-    const drawCount = 2;
+    const config = levelConfig();
+    const drawCount = config.roundDraw;
     drawCards("player", drawCount);
     drawCards("ai", drawCount);
     state.pendingRound = null;
-    showMulligan(1, "interround");
+    showMulligan(config.roundMulligan, "interround");
   }
 
   function determineFinalResult() {
@@ -2249,7 +2290,17 @@
     title.textContent = card.type === "effect"
       ? `${card.name}｜${DATA.rows[card.type]?.label || "效果牌"}｜即時效果`
       : `${card.name}｜${DATA.rows[card.type]?.label || "卡牌"}｜力量 ${card.power}`;
-    text.textContent = card.effectText;
+    let hintText = "";
+    const config = levelConfig();
+    if (config.hintMode !== "none") {
+      const related = activeCombos().filter((combo) => (combo.requiresCards || []).includes(card.id));
+      if (config.hintMode === "full" && related.length) {
+        hintText = `｜可形成：${related.map((combo) => `${combo.name}（${(combo.requiresCards || []).map((id) => DATA.cards.find((item) => item.id === id)?.name || id).join("＋")}）`).join("；")}`;
+      } else if (config.hintMode === "partial" && related.length) {
+        hintText = `｜此牌可參與 ${related.length} 組目前開放的組合技；詳細配對可查遊戲指南。`;
+      }
+    }
+    text.textContent = `${card.effectText}${hintText}`;
     if (playButton) {
       playButton.disabled = !playable;
       playButton.dataset.cardUid = card.uid;
@@ -2396,9 +2447,9 @@
     let status = "";
 
     if (state.phase === "playing") {
-      if (state.aiThinking) status = `守藏者正在思考（${DATA.difficultyLabels[state.selectedDifficulty]}）……`;
+      if (state.aiThinking) status = "守藏者正在思考……";
       else if (state.turn === "player") status = state.player.passed ? "你已 PASS，等待對方完成本輪。" : "輪到你：打出一張牌、使用領主能力或 PASS。";
-      else status = `輪到守藏者（${DATA.difficultyLabels[state.selectedDifficulty]}）。`;
+      else status = "輪到守藏者。";
     } else if (state.phase === "roundEnd") {
       status = "本輪已結算。";
     } else if (state.phase === "mulligan") {
@@ -2446,7 +2497,7 @@
 
   function renderComboRuleList() {
     const container = $("#combo-rule-list");
-    container.innerHTML = DATA.combos.map((combo) => {
+    container.innerHTML = activeCombos().map((combo) => {
       const reqCards = (combo.requiresCards || []).map((id) => DATA.cards.find((card) => card.id === id)?.name || id).join("＋");
       const reqCombos = (combo.requiresCombos || []).map((id) => DATA.combos.find((item) => item.id === id)?.name || id).join("＋");
       const requirementText = [reqCards, reqCombos].filter(Boolean).join("；需要先成立 ");
@@ -2708,11 +2759,12 @@
 
     const params = new URLSearchParams(window.location.search);
     const leader = DATA.leaders[params.get("leader")] ? params.get("leader") : "xieAn";
-    const difficulty = ["easy", "normal", "hard"].includes(params.get("difficulty"))
-      ? params.get("difficulty")
-      : "normal";
+    const legacyDifficultyLevel = { easy: 1, normal: 2, hard: 4 }[params.get("difficulty")];
+    const requestedLevel = Number.parseInt(params.get("level") || String(legacyDifficultyLevel || 1), 10);
+    state.selectedLevel = [1, 2, 3, 4].includes(requestedLevel) ? requestedLevel : 1;
     state.selectedLeaderId = leader;
-    state.selectedDifficulty = difficulty;
+    state.selectedDifficulty = levelConfig().aiDifficulty;
+    renderComboRuleList();
     if (params.get("mode") === "learn") {
       state.phase = "learning";
       clearOpeningTimer();
@@ -2721,8 +2773,18 @@
       $("#game-screen")?.classList.add("hidden");
       return;
     }
+    document.querySelectorAll(".language-nav-button").forEach((link) => {
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("http")) return;
+      const url = new URL(href, window.location.href);
+      if (/battle(?:-zhuyin|-en)?\.html$/.test(url.pathname)) {
+        url.searchParams.set("leader", leader);
+        url.searchParams.set("level", String(state.selectedLevel));
+        link.href = `${url.pathname.split("/").pop()}?${url.searchParams.toString()}`;
+      }
+    });
     const languageSwitch = $("#language-switch");
-    if (languageSwitch) languageSwitch.href = `battle-en.html?leader=${encodeURIComponent(leader)}&difficulty=${encodeURIComponent(difficulty)}`;
+    if (languageSwitch) languageSwitch.href = `battle-en.html?leader=${encodeURIComponent(leader)}&level=${encodeURIComponent(state.selectedLevel)}`;
     openOpeningIntro();
   }
 

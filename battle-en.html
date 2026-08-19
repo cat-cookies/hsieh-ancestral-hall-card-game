@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&amp;display=block" rel="stylesheet"/>
-<link href="styles.css?v=1.0.2" rel="stylesheet"/>
+<link href="styles.css?v=1.1.0" rel="stylesheet"/>
 </head>
 <body class="lang-en" data-locale="en" data-page="battle">
 <div class="site-shell">
@@ -39,7 +39,7 @@
 <section aria-label="Battle screen" class="game-screen hidden" id="game-screen">
 <div class="game-toolbar">
 <div class="game-toolbar-left">
-<span class="difficulty-badge" id="difficulty-badge">Normal</span>
+<span class="difficulty-badge" id="difficulty-badge">Level 1: Introductory</span>
 <span class="toolbar-text">Combo hints are not shown in advance. Use card effects and heritage relationships to judge the board. Open the Game Guide or Card Library when needed.</span>
 </div>
 </div>
@@ -322,7 +322,7 @@
 <article>
 <b>1</b>
 <h3>Opening and Mulligan</h3>
-<p>Each side draws a balanced 12-card opening with at least two possible two-card basic combos. Replace up to 4 before round one. Draw 2 cards before both rounds two and three, then replace up to 1.</p>
+<p id="level-opening-rule">Opening-hand size and the initial mulligan limit depend on the selected game level; every level guarantees at least two completable two-card starter combos.</p>
 </article>
 <article>
 <b>2</b>
@@ -357,7 +357,7 @@
 <article>
 <b>8</b>
 <h3>Heritage Combos</h3>
-<p>The game contains 24 two-card starter combos and 12 three- to four-card advanced combos. The board does not preview a completable combo; feedback appears only after completion.</p>
+<p id="level-combo-rule">Heritage combos unlock progressively by game level. The Guide lists the combos available at the current level, while proactive battle hints also depend on the selected level.</p>
 </article>
 </div>
 <section class="heritage-learning-note">
@@ -407,7 +407,7 @@
 </article>
 <article>
 <h3>Rules Basis</h3>
-<p>The core rhythm draws on multi-round play, mulligans, passing, and row-based resource management. This game uses its own rules: up to three rounds, a balanced 12-card opening, four card types, heritage combos, and learning paths.</p>
+<p>The core rhythm draws on multi-round play, mulligans, passing, and row-based resource management. This game uses its own rules: up to three rounds, four progressive game levels, level-specific opening hands and hints, four card types, heritage combos, and learning paths.</p>
 </article>
 <article>
 <h3>Illustrations and Background</h3>
@@ -419,7 +419,7 @@
 <div aria-labelledby="card-library-title" aria-modal="true" class="modal hidden" id="card-library-modal" role="dialog">
 <div class="modal-panel catalog-panel">
 <button aria-label="Close" class="modal-close" data-close="#card-library-modal" type="button">×</button>
-<p class="eyebrow">Complete Card Library</p>
+<p class="eyebrow">Current-Level Card Library</p>
 <h2 id="card-library-title">Hsieh Ancestral Hall Card Library</h2>
 <p class="catalog-intro">Filter by card type or search names, effects, and heritage explanations.</p>
 <div class="catalog-controls">
@@ -489,11 +489,12 @@
 </div>
 </div>
 </div>
-<div aria-labelledby="end-game-title" aria-modal="true" class="modal hidden locked" id="end-game-modal" role="dialog"><div class="modal-panel confirm-panel"><p class="eyebrow">Game control</p><h2 id="end-game-title">End the current game?</h2><p>Current match progress will not be saved. Completed heritage paths remain saved on this device.</p><div class="modal-actions"><button class="secondary-button" id="end-game-cancel" type="button">Continue Playing</button><button class="primary-button danger-button" id="end-game-confirm" type="button">End and Return Home</button></div></div></div><script src="js/project-config.js?v=1.0.2"></script>
-<script src="js/cards-en.js?v=1.0.2"></script>
-<script src="js/catalog-en.js?v=1.0.2"></script>
-<script src="js/game-en.js?v=1.0.2"></script>
-<script src="js/heritage-journey-en.js?v=1.0.2"></script>
-<script src="js/feedback.js?v=1.0.2"></script>
-<script src="js/accessibility.js?v=1.0.2"></script><script src="js/layout-calibration.js?v=1.0.2"></script></body>
+<div aria-labelledby="end-game-title" aria-modal="true" class="modal hidden locked" id="end-game-modal" role="dialog"><div class="modal-panel confirm-panel"><p class="eyebrow">Game control</p><h2 id="end-game-title">End the current game?</h2><p>Current match progress will not be saved. Completed heritage paths remain saved on this device.</p><div class="modal-actions"><button class="secondary-button" id="end-game-cancel" type="button">Continue Playing</button><button class="primary-button danger-button" id="end-game-confirm" type="button">End and Return Home</button></div></div></div><script src="js/project-config.js?v=1.1.0"></script>
+<script src="js/level-config.js?v=1.1.0"></script>
+<script src="js/cards-en.js?v=1.1.0"></script>
+<script src="js/catalog-en.js?v=1.1.0"></script>
+<script src="js/game-en.js?v=1.1.0"></script>
+<script src="js/heritage-journey-en.js?v=1.1.0"></script>
+<script src="js/feedback.js?v=1.1.0"></script>
+<script src="js/accessibility.js?v=1.1.0"></script><script src="js/layout-calibration.js?v=1.1.0"></script></body>
 </html>

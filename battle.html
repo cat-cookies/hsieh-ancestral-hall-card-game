@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&amp;display=block" rel="stylesheet"/>
-<link href="styles.css?v=1.0.2" rel="stylesheet"/>
+<link href="styles.css?v=1.1.0" rel="stylesheet"/>
 </head>
 <body data-locale="zh" data-page="battle">
 <div class="site-shell">
@@ -33,14 +33,14 @@
 
 
 <button class="ghost-button danger-button" id="end-game-button" type="button">結束遊戲</button><button class="ghost-button" id="restart-button" type="button">重開本局</button>
-<div aria-label="字級" class="font-size-controls" role="group"><span>字級</span><button data-font-choice="small" type="button">小</button><button data-font-choice="medium" type="button">中</button><button data-font-choice="large" type="button">大</button></div><div aria-label="Language" class="language-choice-group" role="group"><a aria-current="page" class="ghost-button language-nav-button" href="battle.html" lang="zh-Hant-TW">正體</a><a class="ghost-button language-nav-button" href="battle-zhuyin.html" lang="zh-Hant-TW">注音版</a><a class="ghost-button language-nav-button" href="battle-en.html" lang="en">English</a></div></nav>
+<div aria-label="字級" class="font-size-controls" role="group"><span>字級</span><button data-font-choice="small" type="button">小</button><button data-font-choice="medium" type="button">中</button><button data-font-choice="large" type="button">大</button></div><div aria-label="Language" class="language-choice-group" role="group"><a aria-current="page" class="ghost-button language-nav-button" href="battle.html" lang="zh-Hant-TW">繁體中文</a><a class="ghost-button language-nav-button" href="battle-zhuyin.html" lang="zh-Hant-TW">注音版</a><a class="ghost-button language-nav-button" href="battle-en.html" lang="en">English</a></div></nav>
 </header>
 <main>
 <section aria-label="遊戲對戰畫面" class="game-screen hidden" id="game-screen">
 <div class="game-toolbar">
 <div class="game-toolbar-left">
-<span class="difficulty-badge" id="difficulty-badge">普通</span>
-<span class="toolbar-text">組合技不會預先提示；請從卡牌效果與文化關係自行判斷。需要協助時，可使用上方「遊戲指南」或「卡牌總覽」。</span>
+<span class="difficulty-badge" id="difficulty-badge">等級一：入門</span>
+<span class="toolbar-text">提示程度會依遊戲等級調整；需要協助時，可使用上方「遊戲指南」或「卡牌總覽」。</span>
 </div>
 </div>
 <div class="game-grid">
@@ -322,7 +322,7 @@
 <article>
 <b>1</b>
 <h3>開局與換牌</h3>
-<p>雙方起手各抽 12 張平衡手牌，至少具備兩組二張簡易組合的可能性。第一輪可換至多 4 張；第二、三輪各補 2 張，並可再換 1 張。</p>
+<p id="level-opening-rule">起手牌與換牌上限會依目前遊戲等級調整；各級均保障至少兩組可完成的 2 張簡易組合。</p>
 </article>
 <article>
 <b>2</b>
@@ -357,7 +357,7 @@
 <article>
 <b>8</b>
 <h3>文化組合技</h3>
-<p>文化組合技分為 24 組二張簡易組合與 12 組三至四張進階組合。條件可在本指南查閱；對戰時不預先標示可完成組合，成立後才顯示動畫與紀錄。</p>
+<p id="level-combo-rule">文化組合技依遊戲等級逐步開放；目前等級的組合條件可在本指南查閱，對戰提示程度亦依等級調整。</p>
 </article>
 <article class="rarity-rule-card">
 <b>9</b>
@@ -412,7 +412,7 @@
 </article>
 <article>
 <h3>規則來源</h3>
-<p>核心節奏參考多輪對戰、換牌、PASS 與列區資源管理概念；本作已調整為最多三輪、12 張平衡起手、四類卡牌、文化組合技與文化學習支線，不沿用其他遊戲的完整規則。</p>
+<p>核心節奏參考多輪對戰、換牌、PASS 與列區資源管理概念；本作採最多三輪、四級漸進式卡牌與組合技開放、依等級調整起手牌與提示、四類卡牌、文化組合技與文化學習支線，不沿用其他遊戲的完整規則。</p>
 </article>
 <article>
 <h3>插圖與背景</h3>
@@ -424,7 +424,7 @@
 <div aria-labelledby="card-library-title" aria-modal="true" class="modal hidden" id="card-library-modal" role="dialog">
 <div class="modal-panel catalog-panel">
 <button aria-label="關閉" class="modal-close" data-close="#card-library-modal" type="button">×</button>
-<p class="eyebrow">完整卡牌圖鑑</p>
+<p class="eyebrow">目前等級卡牌圖鑑</p>
 <h2 id="card-library-title">謝氏宗祠文化卡牌總覽</h2>
 <p class="catalog-intro">可依卡牌類型篩選，或搜尋卡名、效果與文化說明。點開任一卡牌即可閱讀完整知識內容。</p>
 <div class="catalog-controls">
@@ -494,11 +494,12 @@
 </div>
 </div>
 </div>
-<div aria-labelledby="end-game-title" aria-modal="true" class="modal hidden locked" id="end-game-modal" role="dialog"><div class="modal-panel confirm-panel"><p class="eyebrow">遊戲控制</p><h2 id="end-game-title">確定結束目前遊戲？</h2><p>目前這一局的進度不會保存；已完成的文化支線仍會保留在此裝置。</p><div class="modal-actions"><button class="secondary-button" id="end-game-cancel" type="button">繼續遊戲</button><button class="primary-button danger-button" id="end-game-confirm" type="button">結束並回首頁</button></div></div></div><script src="js/project-config.js?v=1.0.2"></script>
-<script src="js/cards.js?v=1.0.2"></script>
-<script src="js/catalog.js?v=1.0.2"></script>
-<script src="js/game.js?v=1.0.2"></script>
-<script src="js/heritage-journey.js?v=1.0.2"></script>
-<script src="js/feedback.js?v=1.0.2"></script>
-<script src="js/accessibility.js?v=1.0.2"></script><script src="js/layout-calibration.js?v=1.0.2"></script></body>
+<div aria-labelledby="end-game-title" aria-modal="true" class="modal hidden locked" id="end-game-modal" role="dialog"><div class="modal-panel confirm-panel"><p class="eyebrow">遊戲控制</p><h2 id="end-game-title">確定結束目前遊戲？</h2><p>目前這一局的進度不會保存；已完成的文化支線仍會保留在此裝置。</p><div class="modal-actions"><button class="secondary-button" id="end-game-cancel" type="button">繼續遊戲</button><button class="primary-button danger-button" id="end-game-confirm" type="button">結束並回首頁</button></div></div></div><script src="js/project-config.js?v=1.1.0"></script>
+<script src="js/level-config.js?v=1.1.0"></script>
+<script src="js/cards.js?v=1.1.0"></script>
+<script src="js/catalog.js?v=1.1.0"></script>
+<script src="js/game.js?v=1.1.0"></script>
+<script src="js/heritage-journey.js?v=1.1.0"></script>
+<script src="js/feedback.js?v=1.1.0"></script>
+<script src="js/accessibility.js?v=1.1.0"></script><script src="js/layout-calibration.js?v=1.1.0"></script></body>
 </html>

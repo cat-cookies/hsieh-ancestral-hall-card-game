@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&amp;display=block" rel="stylesheet"/>
-<link href="styles.css?v=1.0.2" rel="stylesheet"/>
+<link href="styles.css?v=1.1.0" rel="stylesheet"/>
 </head>
 <body data-locale="en" data-page="home">
 <div class="site-shell">
@@ -41,7 +41,7 @@
 <span><b data-game-stat="types">4</b> card types</span>
 <span><b data-game-stat="combos">36</b> heritage combos (<b data-game-stat="simpleCombos">24</b> starter + <b data-game-stat="advancedCombos">12</b> advanced)</span>
 <span><b data-game-stat="leaders">2</b> leaders</span>
-<span><b data-game-stat="difficulties">3</b> AI levels</span>
+<span><b data-game-stat="levels">4</b> game levels</span>
 </div>
 <div class="rarity-policy-note" role="note">
 <strong>Heritage label is not card strength</strong>
@@ -75,17 +75,18 @@
 <section class="setup-panel setup-options">
 <div class="section-heading">
 <span>Match Setup</span>
-<small>Choose the AI difficulty before entering the match.</small>
+<small>All four levels are available. First-time players are encouraged to begin with Level 1.</small>
 </div>
-<label class="field-label" for="difficulty-select">AI Difficulty</label>
-<select class="select-input" id="difficulty-select">
-<option value="easy">Easy | Cautious and forgiving</option>
-<option selected="" value="normal">Normal | Balanced</option>
-<option value="hard">Hard | Resource- and combo-aware</option>
+<label class="field-label" for="level-select">Game Level</label>
+<select class="select-input" id="level-select">
+<option selected="" value="1">Level 1: Introductory | 20 cards | 7 combos | full hints</option>
+<option value="2">Level 2: Familiarisation | 30 cards | 14 combos | partial hints</option>
+<option value="3">Level 3: Full Card Pool | 46 cards | 22 combos</option>
+<option value="4">Level 4: Advanced Challenge | 46 cards | 36 combos | high-strategy Guardian</option>
 </select>
-<p class="setup-hint">Select “Start Match” to enter the opening and mulligan sequence. The complete guide remains available from the top menu.</p>
+<p class="setup-hint">Level 1 is recommended for first-time players and provides guided onboarding on first entry. All levels remain directly selectable.</p>
 <p class="mode-choice-label">Choose card play or detailed heritage learning.</p><div class="start-actions">
-<a class="primary-button" href="battle-en.html?leader=xieAn&amp;difficulty=normal" id="start-game">Start Match</a>
+<a class="primary-button" href="battle-en.html?leader=xieAn&amp;level=1" id="start-game">Start Match</a>
 <button class="secondary-button" id="start-rules" type="button">Read the Rules</button>
 <a class="secondary-button heritage-start-button" href="battle-en.html?mode=learn" id="heritage-start-button">Explore Heritage First</a></div>
 <span class="lifetime-stats" id="lifetime-stats">Record: 0 wins / 0 losses / 0 draws</span>
@@ -233,8 +234,9 @@
 <div class="card-library-grid" id="card-library-grid"></div>
 </div>
 </div>
-<script src="js/cards-en.js?v=1.0.2"></script>
-<script src="js/catalog-en.js?v=1.0.2"></script>
-<script src="js/home-en.js?v=1.0.2"></script>
-<script src="js/accessibility.js?v=1.0.2"></script><script src="js/layout-calibration.js?v=1.0.2"></script></body>
+<script src="js/level-config.js?v=1.1.0"></script>
+<script src="js/cards-en.js?v=1.1.0"></script>
+<script src="js/catalog-en.js?v=1.1.0"></script>
+<script src="js/home-en.js?v=1.1.0"></script>
+<script src="js/accessibility.js?v=1.1.0"></script><script src="js/layout-calibration.js?v=1.1.0"></script></body>
 </html>

@@ -10,7 +10,7 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=LXGW+WenKai+TC&amp;display=block" rel="stylesheet"/>
-<link href="styles.css?v=1.0.2" rel="stylesheet"/>
+<link href="styles.css?v=1.1.0" rel="stylesheet"/>
 </head>
 <body class="zhuyin-mode" data-locale="zh-bopomofo" data-page="home">
 <div class="site-shell">
@@ -26,7 +26,7 @@
 <button class="ghost-button" id="rules-button" type="button">遊戲指南</button>
 <button class="ghost-button" id="cards-button" type="button">卡牌總覽</button>
 <button class="ghost-button" id="sources-button" type="button">資料來源</button>
-<div aria-label="字級" class="font-size-controls" role="group"><span>字級</span><button data-font-choice="small" type="button">小</button><button data-font-choice="medium" type="button">中</button><button data-font-choice="large" type="button">大</button></div><div aria-label="Language" class="language-choice-group" role="group"><a class="ghost-button language-nav-button" href="index.html" lang="zh-Hant-TW">正體</a><a aria-current="page" class="ghost-button language-nav-button" href="index-zhuyin.html" lang="zh-Hant-TW">注音版</a><a class="ghost-button language-nav-button" href="index-en.html" lang="en">English</a></div></nav>
+<div aria-label="字級" class="font-size-controls" role="group"><span>字級</span><button data-font-choice="small" type="button">小</button><button data-font-choice="medium" type="button">中</button><button data-font-choice="large" type="button">大</button></div><div aria-label="Language" class="language-choice-group" role="group"><a class="ghost-button language-nav-button" href="index.html" lang="zh-Hant-TW">繁體中文</a><a aria-current="page" class="ghost-button language-nav-button" href="index-zhuyin.html" lang="zh-Hant-TW">注音版</a><a class="ghost-button language-nav-button" href="index-en.html" lang="en">English</a></div></nav>
 </header>
 <main>
 <section class="start-screen" id="start-screen">
@@ -43,7 +43,7 @@
 <span><b data-game-stat="types">4</b> 類卡牌</span>
 <span><b data-game-stat="combos">36</b> 組文化組合技（<b data-game-stat="simpleCombos">24</b> 組簡易＋<b data-game-stat="advancedCombos">12</b> 組進階）</span>
 <span><b data-game-stat="leaders">2</b> 位領主</span>
-<span><b data-game-stat="difficulties">3</b> 段電腦難度</span>
+<span><b data-game-stat="levels">4</b> 個遊戲等級</span>
 </div>
 <div class="rarity-policy-note" role="note">
 <strong>文化標記不等於卡牌強度</strong>
@@ -77,17 +77,18 @@
 <section class="setup-panel setup-options">
 <div class="section-heading">
 <span>對局設定</span>
-<small>可先選擇難度與是否自動帶入新手教學。</small>
+<small>四個等級均可直接選擇；第一次遊玩建議從等級一開始。</small>
 </div>
-<label class="field-label" for="difficulty-select">電腦難度</label>
-<select class="select-input" id="difficulty-select">
-<option value="easy">簡單｜偏保守、易失誤</option>
-<option selected="" value="normal">普通｜平衡型</option>
-<option value="hard">困難｜較重視資源與組合技</option>
+<label class="field-label" for="level-select">遊戲等級</label>
+<select class="select-input" id="level-select">
+<option selected="" value="1">等級一：入門｜20 張｜7 組｜完整提示</option>
+<option value="2">等級二：熟悉｜30 張｜14 組｜部分提示</option>
+<option value="3">等級三：完整卡牌｜46 張｜22 組</option>
+<option value="4">等級四：進階挑戰｜46 張｜36 組｜高策略守藏者</option>
 </select>
-<p class="setup-hint">按下「開始牌局」會直接進入換牌與戰鬥流程；需要教學時，可使用頁面上方的「新手教學」。</p>
+<p class="setup-hint">第一次遊玩預設推薦等級一；等級一會在首次進入時提供新手教學，其他等級仍可由玩家自行選擇。</p>
 <p class="mode-choice-label">可選擇直接玩牌，或先完成文化支線學習。</p><div class="start-actions">
-<a class="primary-button" href="battle-zhuyin.html?leader=xieAn&amp;difficulty=normal" id="start-game">開始牌局</a>
+<a class="primary-button" href="battle-zhuyin.html?leader=xieAn&amp;level=1" id="start-game">開始牌局</a>
 <button class="secondary-button" id="start-rules" type="button">先看玩法</button>
 <a class="secondary-button heritage-start-button" href="battle-zhuyin.html?mode=learn" id="heritage-start-button">先探索文化支線</a></div>
 <span class="lifetime-stats" id="lifetime-stats">累計：0 勝／0 敗／0 和</span>
@@ -236,8 +237,9 @@
 <div class="card-library-grid" id="card-library-grid"></div>
 </div>
 </div>
-<script src="js/cards.js?v=1.0.2"></script>
-<script src="js/catalog.js?v=1.0.2"></script>
-<script src="js/home.js?v=1.0.2"></script>
-<script src="js/accessibility.js?v=1.0.2"></script><script src="js/zhuyin.js?v=1.0.2"></script><script src="js/layout-calibration.js?v=1.0.2"></script></body>
+<script src="js/level-config.js?v=1.1.0"></script>
+<script src="js/cards.js?v=1.1.0"></script>
+<script src="js/catalog.js?v=1.1.0"></script>
+<script src="js/home.js?v=1.1.0"></script>
+<script src="js/accessibility.js?v=1.1.0"></script><script src="js/zhuyin.js?v=1.1.0"></script><script src="js/layout-calibration.js?v=1.1.0"></script></body>
 </html>

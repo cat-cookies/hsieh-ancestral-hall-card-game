@@ -144,8 +144,8 @@
   }
 
   function updateBattleLink() {
-    const difficulty = $("#difficulty-select")?.value || "normal";
-    const params = new URLSearchParams({ leader: selectedLeader, difficulty });
+    const level = $("#level-select")?.value || "1";
+    const params = new URLSearchParams({ leader: selectedLeader, level });
     const link = $("#start-game");
     if (link) link.href = `${currentBattlePage()}?${params.toString()}`;
   }
@@ -170,7 +170,7 @@
       simpleCombos: DATA.combos.filter((combo) => combo.level === "simple").length,
       advancedCombos: DATA.combos.filter((combo) => combo.level === "advanced").length,
       leaders: Object.keys(DATA.leaders).length,
-      difficulties: Object.keys(DATA.difficultyLabels).length
+      levels: Object.keys(window.GAME_LEVEL_CONFIGS || {}).length
     };
     Object.entries(facts).forEach(([key, value]) => {
       document.querySelectorAll(`[data-game-stat="${key}"]`).forEach((node) => { node.textContent = String(value); });
@@ -303,7 +303,7 @@
     $("#home-font-size")?.addEventListener("change", (event) => applyHomeFontSize(event.target.value));
     $("#font-size-button")?.addEventListener("click", cycleHomeFontSize);
     $("#start-game")?.addEventListener("click", beginBattle);
-    $("#difficulty-select")?.addEventListener("change", updateBattleLink);
+    $("#level-select")?.addEventListener("change", updateBattleLink);
     $("#start-rules")?.addEventListener("click", () => openModal("#rules-modal"));
     $("#rules-button")?.addEventListener("click", () => openModal("#rules-modal"));
     $("#sources-button")?.addEventListener("click", () => openModal("#sources-modal"));

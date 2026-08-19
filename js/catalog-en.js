@@ -6,6 +6,10 @@
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const requestedLevel = Number.parseInt(new URLSearchParams(window.location.search).get("level") || "0", 10);
+  const levelConfig = window.GAME_LEVEL_CONFIGS?.[requestedLevel] || null;
+  const availableCardIds = levelConfig ? new Set(levelConfig.cardIds) : null;
+  const visibleCards = () => availableCardIds ? DATA.cards.filter((card) => availableCardIds.has(card.id)) : DATA.cards;
 
   const state = {
     filter: "all",
@@ -55,7 +59,8 @@
     const count = $("#card-library-count");
     if (!grid || !count) return;
 
-    const cards = DATA.cards.filter(matches);
+    const pool = visibleCards();
+    const cards = pool.filter(matches);
     count.textContent = `Showing ${cards.length} of ${DATA.cards.length}`;
 
     if (!cards.length) {

@@ -1,4 +1,4 @@
-/* Hsieh Ancestral Hall Heritage Card Game v1.0.2 — final consistency, content, and balance data */
+/* Hsieh Ancestral Hall Heritage Card Game v1.1.0 — final consistency, content, and balance data */
 window.GAME_DATA = {
   "rows": {
     "space": {
@@ -543,42 +543,13 @@ window.GAME_DATA = {
     }
   ],
   "tutorialSteps": [
-    {
-      "title": "Choose a readable mode",
-      "body": "Traditional Chinese, Zhuyin and English versions are available, with small, medium and large text."
-    },
-    {
-      "title": "Up to three rounds without hidden bonuses",
-      "body": "Both sides use the same cards and scoring. Difficulty changes Guardian decisions, not card power."
-    },
-    {
-      "title": "Four card roles",
-      "body": "Space cards build layout; Decoration cards connect craft and symbolism; Text cards carry ritual, organisation and memory; Method cards resolve immediately and go to the graveyard."
-    },
-    {
-      "title": "Twelve-card balanced opening",
-      "body": "The opening hand balances card types and guarantees at least two possible two-card starter combos. You may replace up to four cards."
-    },
-    {
-      "title": "Read before playing",
-      "body": "Select once to read. Double-click the same card or use the play button to commit it."
-    },
-    {
-      "title": "More starter combos, fewer advanced combos",
-      "body": "Starter combos require exactly two cards. Advanced combos require three or four cards and reward planning."
-    },
-    {
-      "title": "Low-frustration Method cards",
-      "body": "Method cards draw, cycle, recover or boost your own rows. They do not erase opposing cards or apply large penalties."
-    },
-    {
-      "title": "Cultural marks are not power",
-      "body": "Common, Rare, Epic and Legendary describe cultural distinctiveness only."
-    },
-    {
-      "title": "Seven learning puzzles",
-      "body": "Paths progress from spatial basics and craft to research methods, digital interpretation and heritage ethics."
-    }
+    {"title":"1 | Recognise the play area","body":"Identify the Inscription, Ornament and Space rows, your hand, total score and main controls. On a first entry to Level 1, this step appears before the initial mulligan."},
+    {"title":"2 | Select a card","body":"Select a card once to read its effect. Selecting it does not play it yet."},
+    {"title":"3 | Make your first play","body":"Double-click the same card quickly, or use the play-card button, to commit the card to the board."},
+    {"title":"4 | Understand a card's own skill","body":"A card's own skill is its individual trigger and effect. This is separate from a named combo formed by multiple cards."},
+    {"title":"5 | Complete a two-card starter combo","body":"Level 1 guarantees at least two possible two-card starter combos in the opening hand. When the required cards are present, the combo name and bonus appear."},
+    {"title":"6 | Understand PASS and resource saving","body":"After you PASS, you cannot play again this round. PASS is useful when protecting a lead or saving cards for a later round."},
+    {"title":"7 | Enter the next round","body":"After scoring, the next round begins with card replenishment and a small mulligan. Rounds 2 and 3 each draw two cards and allow one replacement."}
   ],
   "cards": [
     {

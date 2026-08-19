@@ -3,6 +3,18 @@
   "use strict";
 
   const DATA = window.GAME_DATA;
+  const LEVELS = window.GAME_LEVEL_CONFIGS || {};
+  const levelConfig = (level = state?.selectedLevel || 1) => LEVELS[level] || LEVELS[1];
+  const activeCards = () => {
+    const config = levelConfig();
+    const allowed = new Set(config?.cardIds || DATA.cards.map((card) => card.id));
+    return DATA.cards.filter((card) => allowed.has(card.id));
+  };
+  const activeCombos = () => {
+    const config = levelConfig();
+    const allowed = new Set(config?.comboIds || DATA.combos.map((combo) => combo.id));
+    return DATA.combos.filter((combo) => allowed.has(combo.id));
+  };
   const ROW_ORDER = ["text", "decoration", "space"];
   const SIDE_LABEL = { player: "You", ai: "Guardian" };
   const CARD_ART_CACHE = new Map();
@@ -30,24 +42,24 @@
   ];
   const DIFFICULTY_PROFILES = {
     easy: {
-      openingTone: "Easy | The Wind Stays Close",
-      openingNote: "The pace is slower. The Guardian leaves more silence between his words.",
+      openingTone: "Forgiving Guardian",
+      openingNote: "The Guardian keeps more randomness and tolerance so new players have time to understand the controls and card relationships.",
       guardianCaption: "He speaks without hurry.",
       endingToneWin: "You followed the quiet path and kept the place in view.",
       endingToneLose: "Your steps were slower, but a little light remained beneath the eaves.",
       endingToneTie: "You kept pace with the hall and its Guardian."
     },
     normal: {
-      openingTone: "Normal | The Light Holds Steady",
-      openingNote: "The pace is balanced. The Guardian watches whether you can keep up without being told everything.",
+      openingTone: "Standard Guardian",
+      openingNote: "The Guardian uses standard strategy, considering immediate score, combination value, and resource conservation.",
       guardianCaption: "Few words. Enough weight.",
       endingToneWin: "You passed the measured exchange, and your understanding was seen.",
       endingToneLose: "You did not reach the innermost room, but you know where the door opens.",
       endingToneTie: "You and the Guardian moved at nearly the same pace."
     },
     hard: {
-      openingTone: "Hard | The Wind Tightens at the Hall",
-      openingNote: "The Guardian says less. Every move is weighed.",
+      openingTone: "High-strategy Guardian",
+      openingNote: "The Guardian places greater weight on future combinations, resource conservation, PASS timing, and board state.",
       guardianCaption: "He looks deeply and asks the same of you.",
       endingToneWin: "You stood in the hard wind and received a deeper reply.",
       endingToneLose: "The deeper door did not open, but the lamp did not go out.",
@@ -189,8 +201,11 @@
   }
 
   function makeDeck(side) {
-    const cardById = new Map(DATA.cards.map((card) => [card.id, card]));
-    const simpleCombos = shuffle(DATA.combos.filter((combo) =>
+    const config = levelConfig();
+    const cards = activeCards();
+    const combos = activeCombos();
+    const cardById = new Map(cards.map((card) => [card.id, card]));
+    const simpleCombos = shuffle(combos.filter((combo) =>
       combo.level === "simple" && (combo.requiresCards || []).length === 2
     ));
     const openingIds = [];
@@ -205,7 +220,7 @@
 
     let guaranteedCombos = 0;
     simpleCombos.forEach((combo) => {
-      if (guaranteedCombos >= 2) return;
+      if (guaranteedCombos >= (config.guaranteedSimpleCombos || 2)) return;
       const ids = combo.requiresCards || [];
       if (ids.every((id) => !openingSet.has(id))) {
         ids.forEach(addOpeningCard);
@@ -213,33 +228,34 @@
       }
     });
 
-    const targets = { space: 4, decoration: 4, text: 3, effect: 1 };
+    const targets = { ...(config.openingTargets || { space: 4, decoration: 4, text: 3, effect: 1 }) };
     const countOpeningTypes = () => openingIds.reduce((counts, id) => {
       const type = cardById.get(id)?.type;
       if (type) counts[type] = (counts[type] || 0) + 1;
       return counts;
     }, { space: 0, decoration: 0, text: 0, effect: 0 });
 
-    const available = shuffle(DATA.cards.filter((card) => !openingSet.has(card.id)));
-    while (openingIds.length < 12 && available.length) {
+    const available = shuffle(cards.filter((card) => !openingSet.has(card.id)));
+    while (openingIds.length < config.openingHand && available.length) {
       const counts = countOpeningTypes();
       const neededTypes = Object.keys(targets).sort((a, b) =>
         (targets[b] - (counts[b] || 0)) - (targets[a] - (counts[a] || 0))
       );
-      let index = available.findIndex((card) =>
-        neededTypes.some((type) => type === card.type && (counts[type] || 0) < targets[type])
-      );
-      if (index < 0) index = 0;
+      let index = available.findIndex((card) => {
+        if (card.type === "effect" && (counts.effect || 0) >= (config.maxOpeningEffects ?? 1)) return false;
+        return neededTypes.some((type) => type === card.type && (counts[type] || 0) < targets[type]);
+      });
+      if (index < 0) index = available.findIndex((card) => card.type !== "effect" || (counts.effect || 0) < (config.maxOpeningEffects ?? 1));
+      if (index < 0) break;
       const [card] = available.splice(index, 1);
       addOpeningCard(card.id);
     }
 
     const openingCards = shuffle(openingIds.map((id) => ({ ...cardById.get(id), uid: uid(side, id) })));
-    const remainder = shuffle(DATA.cards
+    const remainder = shuffle(cards
       .filter((card) => !openingSet.has(card.id))
       .map((card) => ({ ...card, uid: uid(side, card.id) })));
 
-    // drawCards uses pop(); place the balanced opening bundle at the end of the deck.
     return [...remainder, ...openingCards];
   }
 
@@ -261,7 +277,8 @@
   const state = {
     phase: "start",
     selectedLeaderId: "xieAn",
-    selectedDifficulty: "normal",
+    selectedLevel: 1,
+    selectedDifficulty: "easy",
     player: null,
     ai: null,
     round: 1,
@@ -745,7 +762,7 @@
     const scene = OPENING_SCENES[state.opening.index];
     const profile = getDifficultyProfile();
     $("#opening-slide-counter").textContent = `${String(state.opening.index + 1).padStart(2, "0")} / ${String(OPENING_SCENES.length).padStart(2, "0")}`;
-    if ($("#opening-difficulty-tone")) $("#opening-difficulty-tone").textContent = `Difficulty: ${DATA.difficultyLabels[state.selectedDifficulty]}`;
+    if ($("#opening-difficulty-tone")) $("#opening-difficulty-tone").textContent = levelConfig().labelEn;
     $("#opening-scene-kicker").textContent = scene.kicker;
     $("#opening-title").textContent = scene.title;
     $("#opening-scene-body").textContent = scene.body;
@@ -997,7 +1014,7 @@
 
     while (progress) {
       progress = false;
-      DATA.combos.forEach((combo) => {
+      activeCombos().forEach((combo) => {
         if (activeIds.has(combo.id)) return;
         const cardsOk = (combo.requiresCards || []).every((id) => hasCard(board, id));
         const combosOk = (combo.requiresCombos || []).every((id) => activeIds.has(id));
@@ -1143,13 +1160,33 @@
     });
   }
 
-  function getDifficulty() {
-    return $("#difficulty-select")?.value || state.selectedDifficulty || "normal";
+  function getSelectedLevel() {
+    return state.selectedLevel || 1;
   }
 
   function updateDifficultyBadge() {
-    const difficulty = state.selectedDifficulty;
-    $("#difficulty-badge").textContent = `Difficulty: ${DATA.difficultyLabels[difficulty] || difficulty}`;
+    const config = levelConfig();
+    $("#difficulty-badge").textContent = config.labelEn;
+    const toolbar = document.querySelector(".toolbar-text");
+    if (toolbar) {
+      toolbar.textContent = config.hintMode === "full"
+        ? "Level 1 provides full combo hints. Open the Guide or Card Library for additional explanation."
+        : config.hintMode === "partial"
+          ? "Level 2 provides partial combo hints; detailed pairings remain available in the Guide."
+          : "This level does not proactively reveal combos during play. Open the Guide or Card Library when needed.";
+    }
+    const openingRule = $("#level-opening-rule");
+    if (openingRule) {
+      openingRule.textContent = `${config.labelEn}: draw ${config.openingHand} opening cards and replace up to ${config.initialMulligan} before round one. Before rounds two and three, draw ${config.roundDraw} and replace up to ${config.roundMulligan}. Every level guarantees at least ${config.guaranteedSimpleCombos} completable two-card starter combos.`;
+    }
+    const comboRule = $("#level-combo-rule");
+    if (comboRule) {
+      const combos = activeCombos();
+      const simpleCount = combos.filter((combo) => combo.cards.length === 2).length;
+      const advancedCount = combos.length - simpleCount;
+      const hintText = config.hintMode === "full" ? "full proactive combo hints are shown" : config.hintMode === "partial" ? "partial combo hints are shown" : "combos are not proactively revealed during play";
+      comboRule.textContent = `${config.labelEn} unlocks ${combos.length} heritage combos: ${simpleCount} two-card starter combos and ${advancedCount} three- to four-card advanced combos. ${hintText}; full conditions remain available in this Guide.`;
+    }
   }
 
   function hideTransientLayers() {
@@ -1172,7 +1209,7 @@
 
   function startGame() {
     state.sessionId += 1;
-    state.selectedDifficulty = getDifficulty();
+    state.selectedDifficulty = levelConfig().aiDifficulty;
     const aiLeaderId = state.selectedLeaderId === "xieAn" ? "xieXuan" : "xieAn";
     state.player = makeSide("player", state.selectedLeaderId);
     state.ai = makeSide("ai", aiLeaderId);
@@ -1193,8 +1230,9 @@
     $("#culture-toast")?.classList.remove("show");
 
     hideTransientLayers();
-    drawCards("player", 12);
-    drawCards("ai", 12);
+    const config = levelConfig();
+    drawCards("player", config.openingHand);
+    drawCards("ai", config.openingHand);
 
     $("#start-screen")?.classList.add("hidden");
     $("#game-screen")?.classList.remove("hidden");
@@ -1203,11 +1241,14 @@
     renderAudioSettings();
     startAmbient("battle");
     guardianSpeak("mulligan");
-    addLog(`Both sides draw 12 balanced opening cards. Difficulty: ${DATA.difficultyLabels[state.selectedDifficulty]}.`);
+    addLog(`Both sides draw ${config.openingHand} opening cards. ${config.labelEn}.`);
     renderGame();
 
     // 「開始牌局」固定直接進入換牌／戰鬥流程；新手教學改由獨立按鈕開啟。
-    showMulligan(4, "initial");
+    const beginMulligan = () => showMulligan(config.initialMulligan, "initial");
+    const tutorialSeen = safeStorage.get("hsiehCardGameTutorialSeen") === "1";
+    if (config.autoTutorial && !tutorialSeen) openTutorial(beginMulligan);
+    else beginMulligan();
   }
 
   function restartCurrentGame() {
@@ -1224,7 +1265,7 @@
     state.mulligan = { max, mode, selected: new Set() };
     const title = mode === "initial" ? "Opening Mulligan" : `Round ${state.round} Draw`;
     const description = mode === "initial"
-      ? "Replace up to 4 cards. The opening includes at least two possible two-card basic combos."
+      ? `Replace up to ${max} cards. The opening includes at least two possible two-card starter combos.`
       : "You have drawn for this round and may replace 1 more card.";
     $("#mulligan-title").textContent = title;
     $("#mulligan-description").textContent = description;
@@ -1279,7 +1320,7 @@
       return values[card.effectType] || 4;
     }
 
-    const simpleCombos = DATA.combos.filter((combo) => combo.level === "simple" && (combo.requiresCards || []).includes(card.id));
+    const simpleCombos = activeCombos().filter((combo) => combo.level === "simple" && (combo.requiresCards || []).includes(card.id));
     const synergy = simpleCombos.reduce((score, combo) => {
       const partners = (combo.requiresCards || []).filter((id) => id !== card.id);
       return score + (partners.some((id) => hand.some((other) => other.uid !== card.uid && other.id === id)) ? 1 : 0);
@@ -1546,7 +1587,7 @@
     const active = new Set(comboBonuses(board).map((combo) => combo.id));
     let score = 0;
 
-    DATA.combos.forEach((combo) => {
+    activeCombos().forEach((combo) => {
       if (active.has(combo.id)) return;
       const requiredCards = combo.requiresCards || [];
       const missingCards = requiredCards.filter((id) => !hasCard(board, id));
@@ -1864,11 +1905,12 @@
     });
 
     state.round += 1;
-    const drawCount = 2;
+    const config = levelConfig();
+    const drawCount = config.roundDraw;
     drawCards("player", drawCount);
     drawCards("ai", drawCount);
     state.pendingRound = null;
-    showMulligan(1, "interround");
+    showMulligan(config.roundMulligan, "interround");
   }
 
   function determineFinalResult() {
@@ -2220,7 +2262,17 @@
     title.textContent = card.type === "effect"
       ? `${card.name} | ${DATA.rows[card.type]?.label || "Method Card"} | Immediate effect`
       : `${card.name} | ${DATA.rows[card.type]?.label || "Card"} | Power ${card.power}`;
-    text.textContent = card.effectText;
+    let hintText = "";
+    const config = levelConfig();
+    if (config.hintMode !== "none") {
+      const related = activeCombos().filter((combo) => (combo.requiresCards || []).includes(card.id));
+      if (config.hintMode === "full" && related.length) {
+        hintText = ` | Available combos: ${related.map((combo) => `${combo.name} (${(combo.requiresCards || []).map((id) => DATA.cards.find((item) => item.id === id)?.name || id).join(" + ")})`).join("; ")}`;
+      } else if (config.hintMode === "partial" && related.length) {
+        hintText = ` | This card can participate in ${related.length} currently available combo(s). See the Guide for exact pairings.`;
+      }
+    }
+    text.textContent = `${card.effectText}${hintText}`;
     if (playButton) {
       playButton.disabled = !playable;
       playButton.dataset.cardUid = card.uid;
@@ -2365,9 +2417,9 @@
     let status = "";
 
     if (state.phase === "playing") {
-      if (state.aiThinking) status = `The Guardian is thinking (${DATA.difficultyLabels[state.selectedDifficulty]})…`;
+      if (state.aiThinking) status = "The Guardian is thinking…";
       else if (state.turn === "player") status = state.player.passed ? "You have passed. Waiting for the Guardian." : "Your turn: double-click a card, use your leader, or pass.";
-      else status = `Guardian’s turn (${DATA.difficultyLabels[state.selectedDifficulty]}).`;
+      else status = "Guardian’s turn.";
     } else if (state.phase === "roundEnd") {
       status = "Round resolved.";
     } else if (state.phase === "mulligan") {
@@ -2415,7 +2467,7 @@
 
   function renderComboRuleList() {
     const container = $("#combo-rule-list");
-    container.innerHTML = DATA.combos.map((combo) => {
+    container.innerHTML = activeCombos().map((combo) => {
       const reqCards = (combo.requiresCards || []).map((id) => DATA.cards.find((card) => card.id === id)?.name || id).join(" + ");
       const reqCombos = (combo.requiresCombos || []).map((id) => DATA.combos.find((item) => item.id === id)?.name || id).join(" + ");
       const requirementText = [reqCards, reqCombos].filter(Boolean).join("; first complete ");
@@ -2677,11 +2729,12 @@
 
     const params = new URLSearchParams(window.location.search);
     const leader = DATA.leaders[params.get("leader")] ? params.get("leader") : "xieAn";
-    const difficulty = ["easy", "normal", "hard"].includes(params.get("difficulty"))
-      ? params.get("difficulty")
-      : "normal";
+    const legacyDifficultyLevel = { easy: 1, normal: 2, hard: 4 }[params.get("difficulty")];
+    const requestedLevel = Number.parseInt(params.get("level") || String(legacyDifficultyLevel || 1), 10);
+    state.selectedLevel = [1, 2, 3, 4].includes(requestedLevel) ? requestedLevel : 1;
     state.selectedLeaderId = leader;
-    state.selectedDifficulty = difficulty;
+    state.selectedDifficulty = levelConfig().aiDifficulty;
+    renderComboRuleList();
     if (params.get("mode") === "learn") {
       state.phase = "learning";
       clearOpeningTimer();
@@ -2690,8 +2743,18 @@
       $("#game-screen")?.classList.add("hidden");
       return;
     }
+    document.querySelectorAll(".language-nav-button").forEach((link) => {
+      const href = link.getAttribute("href");
+      if (!href || href.startsWith("http")) return;
+      const url = new URL(href, window.location.href);
+      if (/battle(?:-zhuyin|-en)?\.html$/.test(url.pathname)) {
+        url.searchParams.set("leader", leader);
+        url.searchParams.set("level", String(state.selectedLevel));
+        link.href = `${url.pathname.split("/").pop()}?${url.searchParams.toString()}`;
+      }
+    });
     const languageSwitch = $("#language-switch");
-    if (languageSwitch) languageSwitch.href = `battle.html?leader=${encodeURIComponent(leader)}&difficulty=${encodeURIComponent(difficulty)}`;
+    if (languageSwitch) languageSwitch.href = `battle.html?leader=${encodeURIComponent(leader)}&level=${encodeURIComponent(state.selectedLevel)}`;
     openOpeningIntro();
   }
 

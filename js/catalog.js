@@ -6,6 +6,10 @@
 
   const $ = (selector) => document.querySelector(selector);
   const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const requestedLevel = Number.parseInt(new URLSearchParams(window.location.search).get("level") || "0", 10);
+  const levelConfig = window.GAME_LEVEL_CONFIGS?.[requestedLevel] || null;
+  const availableCardIds = levelConfig ? new Set(levelConfig.cardIds) : null;
+  const visibleCards = () => availableCardIds ? DATA.cards.filter((card) => availableCardIds.has(card.id)) : DATA.cards;
 
   const state = {
     filter: "all",
@@ -55,8 +59,9 @@
     const count = $("#card-library-count");
     if (!grid || !count) return;
 
-    const cards = DATA.cards.filter(matches);
-    count.textContent = `顯示 ${cards.length}／${DATA.cards.length} 張`;
+    const pool = visibleCards();
+    const cards = pool.filter(matches);
+    count.textContent = `顯示 ${cards.length}／${pool.length} 張`;
 
     if (!cards.length) {
       grid.innerHTML = '<p class="catalog-empty">找不到符合條件的卡牌，請更換關鍵字或篩選類型。</p>';
