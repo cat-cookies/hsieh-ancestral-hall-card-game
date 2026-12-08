@@ -1,4 +1,4 @@
-/* Hsieh Ancestral Hall card-game level configuration v1.1.1 */
+/* Hsieh Ancestral Hall card-game level configuration v1.1.2 */
 (() => {
   "use strict";
   const L1_CARDS = [
@@ -12,7 +12,7 @@
     "ridgeCouplet","springAutumn","ancestorSociety","fieldSurvey"
   ];
   const L3_ADD = [
-    "managementResidence","threeSuccesses","harvestPattern","phoenixEye","stepBeam","beamBlock",
+    "threeSuccesses","harvestPattern","phoenixEye","stepBeam","beamBlock",
     "rearBracketPainting","plainBackPainting","rearCouplet","familyAssembly","childhoodPlay","fruitPicking",
     "oralHistory","repairRecord","digitalModel","respectSite"
   ];
@@ -21,14 +21,14 @@
     "gate-court","hall-courtyard","root-source-pair","paired-wings","five-elements-pair","paired-lamps","treasure-tree"
   ];
   const L2_ADD_COMBOS = [
-    "front-craft","gate-name","banquet-court","study-teaching","ancestral-pair","five-elements-guard","ritual-order"
+    "front-craft","gate-name","banquet-court","study-teaching","ancestral-pair","five-elements-guard","ritual-order","two-halls-two-wings"
   ];
   const L3_ADD_COMBOS = [
-    "court-front","courtyard-rear","hall-assembly","fruit-memory","entrance-identity","central-axis-lite","teaching-lineage","management-continuity"
+    "court-front","courtyard-rear","fruit-memory","entrance-identity","central-axis-lite","teaching-lineage"
   ];
   const L4_ADD_COMBOS = [
     "rear-huatai","childhood-court","rear-order-detail","front-text-teaching","harvest-banquet","phoenix-rear-craft",
-    "plain-beam-detail","brick-front-text","craft-order","modest-craft","living-memory","festival-rite","two-halls-two-wings","roof-splendor"
+    "plain-beam-detail","brick-front-text","craft-order","modest-craft","living-memory","festival-rite","roof-splendor"
   ];
 
   const unique = (values) => [...new Set(values)];
@@ -57,6 +57,7 @@
       cardIds: unique([...L1_CARDS, ...L2_ADD]),
       comboIds: unique([...L1_COMBOS, ...L2_ADD_COMBOS]),
       openingHand: 10,
+      twoHallsTwoWingsChance: 0.4,
       initialMulligan: 3,
       roundDraw: 2,
       roundMulligan: 1,
@@ -74,6 +75,7 @@
       cardIds: unique([...L1_CARDS, ...L2_ADD, ...L3_ADD]),
       comboIds: unique([...L1_COMBOS, ...L2_ADD_COMBOS, ...L3_ADD_COMBOS]),
       openingHand: 12,
+      twoHallsTwoWingsChance: 0.4,
       initialMulligan: 4,
       roundDraw: 2,
       roundMulligan: 1,
@@ -91,6 +93,7 @@
       cardIds: unique([...L1_CARDS, ...L2_ADD, ...L3_ADD]),
       comboIds: unique([...L1_COMBOS, ...L2_ADD_COMBOS, ...L3_ADD_COMBOS, ...L4_ADD_COMBOS]),
       openingHand: 12,
+      twoHallsTwoWingsChance: 0.4,
       initialMulligan: 4,
       roundDraw: 2,
       roundMulligan: 1,

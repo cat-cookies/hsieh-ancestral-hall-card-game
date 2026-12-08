@@ -1,4 +1,4 @@
-/* Hsieh Ancestral Hall Heritage Card Game v1.1.1 — final consistency, content, and balance data */
+/* Hsieh Ancestral Hall Heritage Card Game v1.1.2 — final consistency, content, and balance data */
 window.GAME_DATA = {
   "rows": {
     "space": {
@@ -240,19 +240,6 @@ window.GAME_DATA = {
       "description": "The study and ridge couplet express education, kinship ethics, and remembrance of origins."
     },
     {
-      "id": "hall-assembly",
-      "name": "Stewardship and Assembly",
-      "row": "text",
-      "points": 3,
-      "tier": 1,
-      "level": "simple",
-      "requiresCards": [
-        "managementResidence",
-        "familyAssembly"
-      ],
-      "description": "The manager’s residence and clan assembly support long-term stewardship of the hall."
-    },
-    {
       "id": "banquet-court",
       "name": "Forecourt Banquet",
       "row": "text",
@@ -423,7 +410,7 @@ window.GAME_DATA = {
         "rootSource",
         "ancestralTablets"
       ],
-      "description": "The ritual hall, Root-and-Source plaque, and ancestral tablets connect worship, origins, and lineage order."
+      "description": "The tingxia (hall), Root-and-Source plaque, and ancestral tablets connect worship, origins, and lineage order."
     },
     {
       "id": "teaching-lineage",
@@ -438,20 +425,6 @@ window.GAME_DATA = {
         "ancestorSociety"
       ],
       "description": "The study, ethical ridge couplet, and ancestral association express lineage education and organisation."
-    },
-    {
-      "id": "management-continuity",
-      "name": "Continuity of Stewardship",
-      "row": "text",
-      "points": 5,
-      "tier": 2,
-      "level": "advanced",
-      "requiresCards": [
-        "managementResidence",
-        "ancestorSociety",
-        "familyAssembly"
-      ],
-      "description": "The manager’s residence, ancestral association, and clan assembly sustain the hall’s operation."
     },
     {
       "id": "craft-order",
@@ -509,7 +482,7 @@ window.GAME_DATA = {
         "springAutumn",
         "ancestralTablets"
       ],
-      "description": "The ritual hall, Heaven incense burner, seasonal rites, and ancestral tablets complete a worship setting."
+      "description": "The tingxia (hall), Heaven incense burner, seasonal rites, and ancestral tablets complete a worship setting."
     },
     {
       "id": "two-halls-two-wings",
@@ -543,13 +516,34 @@ window.GAME_DATA = {
     }
   ],
   "tutorialSteps": [
-    {"title":"1 | Recognise the play area","body":"Identify the Inscription, Ornament and Space rows, your hand, total score and main controls. On a first entry to Level 1, this step appears before the initial mulligan."},
-    {"title":"2 | Select a card","body":"Select a card once to read its effect. Selecting it does not play it yet."},
-    {"title":"3 | Make your first play","body":"Double-click the same card quickly, or use the play-card button, to commit the card to the board."},
-    {"title":"4 | Understand a card's own skill","body":"A card's own skill is its individual trigger and effect. This is separate from a named combo formed by multiple cards."},
-    {"title":"5 | Complete a two-card starter combo","body":"Level 1 guarantees at least two possible two-card starter combos in the opening hand. When the required cards are present, the combo name and bonus appear."},
-    {"title":"6 | Understand PASS and resource saving","body":"After you PASS, you cannot play again this round. PASS is useful when protecting a lead or saving cards for a later round."},
-    {"title":"7 | Enter the next round","body":"After scoring, the next round begins with card replenishment and a small mulligan. Rounds 2 and 3 each draw two cards and allow one replacement."}
+    {
+      "title": "1 | Recognise the play area",
+      "body": "Identify the Inscription, Ornament and Space rows, your hand, total score and main controls. On a first entry to Level 1, this step appears before the initial mulligan."
+    },
+    {
+      "title": "2 | Select a card",
+      "body": "Select a card once to read its effect. Selecting it does not play it yet."
+    },
+    {
+      "title": "3 | Make your first play",
+      "body": "Double-click the same card quickly, or use the play-card button, to commit the card to the board."
+    },
+    {
+      "title": "4 | Understand a card's own skill",
+      "body": "A card's own skill is its individual trigger and effect. This is separate from a named combo formed by multiple cards."
+    },
+    {
+      "title": "5 | Complete a two-card starter combo",
+      "body": "Level 1 guarantees at least two possible two-card starter combos in the opening hand. When the required cards are present, the combo name and bonus appear. In Levels 2–4, you may draw Front Hall, Rear Hall, Left Wing and Right Wing together. Play all four to complete the Two Halls, Two Wings combo (+5 points)."
+    },
+    {
+      "title": "6 | Understand PASS and resource saving",
+      "body": "After you PASS, you cannot play again this round. PASS is useful when protecting a lead or saving cards for a later round."
+    },
+    {
+      "title": "7 | Enter the next round",
+      "body": "After scoring, the next round begins with card replenishment and a small mulligan. Rounds 2 and 3 each draw two cards and allow one replacement."
+    }
   ],
   "cards": [
     {
@@ -671,14 +665,14 @@ window.GAME_DATA = {
     },
     {
       "id": "ritualHall",
-      "name": "Ritual Hall",
+      "name": "Tingxia (Hall)",
       "type": "space",
       "power": 4,
       "rarity": "Rare",
       "icon": "R",
       "effectText": "Condition: You control at least one Inscription card. Effect: This card gains +1 power.",
       "toastText": "It makes the ceremonial function of the hall visible as a living system.",
-      "culturalNote": "The ritual hall is where space, ancestral tablets, vessels, and written teachings come together in practice.",
+      "culturalNote": "The tingxia (hall) is where space, ancestral tablets, vessels, and written teachings come together in practice.",
       "source": "Project",
       "valueNote": "It makes the ceremonial function of the hall visible as a living system."
     },
@@ -806,7 +800,7 @@ window.GAME_DATA = {
       "power": 4,
       "rarity": "Common",
       "icon": "LB",
-      "effectText": "Trigger: Front Hall, Rear Hall, or Ritual Hall is on your board. Effect: +2 power.",
+      "effectText": "Trigger: Front Hall, Rear Hall, or Tingxia (Hall) is on your board. Effect: +2 power.",
       "toastText": "They show how heritage value is carried by repeated small elements as well as major spaces.",
       "culturalNote": "Bricks bearing the longevity character are auspicious details embedded in the building.",
       "source": "Project",
@@ -897,7 +891,7 @@ window.GAME_DATA = {
       "power": 5,
       "rarity": "Legendary",
       "icon": "AT",
-      "effectText": "Trigger: Rear Hall or Ritual Hall is on your board. Effect: +2 power.",
+      "effectText": "Trigger: Rear Hall or Tingxia (Hall) is on your board. Effect: +2 power.",
       "toastText": "They are central to the hall’s ritual purpose and genealogical order.",
       "culturalNote": "Ancestral tablets identify the objects of worship and organize lineage and generational memory.",
       "source": "Project Table 3-4",
@@ -943,29 +937,16 @@ window.GAME_DATA = {
       "valueNote": "It shows that the ancestral hall is also a continuing social institution."
     },
     {
-      "id": "managementResidence",
-      "name": "Manager’s Residence",
-      "type": "space",
-      "power": 4,
-      "rarity": "Rare",
-      "icon": "MR",
-      "effectText": "Trigger: You have Founding-Ancestor Association or Clan Representatives’ Assembly. Effect: +2 power.",
-      "toastText": "Management depended on long-term stewardship, ritual preparation and organisational work.",
-      "culturalNote": "Management depended on long-term stewardship, ritual preparation and organisational work.",
-      "valueNote": "Management depended on long-term stewardship, ritual preparation and organisational work.",
-      "source": "Project Tables 3-2 and 4-9 to 4-11"
-    },
-    {
       "id": "phoenixEye",
       "name": "Phoenix-Eye Detail",
       "type": "decoration",
       "power": 4,
       "rarity": "Rare",
       "icon": "PE",
-      "effectText": "Trigger: You have Ritual Hall or Rear Hall. Effect: +2 power.",
-      "toastText": "A timber detail in the ritual hall that should be read through location, structure and ornament together.",
-      "culturalNote": "A timber detail in the ritual hall that should be read through location, structure and ornament together.",
-      "valueNote": "A timber detail in the ritual hall that should be read through location, structure and ornament together.",
+      "effectText": "Trigger: You have Tingxia (Hall) or Rear Hall. Effect: +2 power.",
+      "toastText": "A timber detail in the tingxia (hall) that should be read through location, structure and ornament together.",
+      "culturalNote": "A timber detail in the tingxia (hall) that should be read through location, structure and ornament together.",
+      "valueNote": "A timber detail in the tingxia (hall) that should be read through location, structure and ornament together.",
       "source": "Project Figures 3-32 and 3-33"
     },
     {
@@ -1027,7 +1008,7 @@ window.GAME_DATA = {
       "power": 4,
       "rarity": "Rare",
       "icon": "CA",
-      "effectText": "Trigger: You have Manager’s Residence or Founding-Ancestor Association. Effect: +2 power.",
+      "effectText": "Trigger: You have Founding-Ancestor Association. Effect: +2 power.",
       "toastText": "The hall also supported meetings and collective clan affairs.",
       "culturalNote": "The hall also supported meetings and collective clan affairs.",
       "valueNote": "The hall also supported meetings and collective clan affairs.",

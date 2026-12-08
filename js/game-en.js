@@ -218,7 +218,15 @@
       }
     };
 
-    let guaranteedCombos = 0;
+    // Seed the architectural set without duplicating cards or removing the starter pairs.
+    const featuredCombo = combos.find((combo) => combo.id === "two-halls-two-wings");
+    if (featuredCombo && Math.random() < (config.twoHallsTwoWingsChance || 0)) {
+      featuredCombo.requiresCards.forEach(addOpeningCard);
+    }
+    // The two wings already form one of the guaranteed simple pairs.
+    let guaranteedCombos = simpleCombos.filter((combo) =>
+      combo.requiresCards.every((id) => openingSet.has(id))
+    ).length;
     simpleCombos.forEach((combo) => {
       if (guaranteedCombos >= (config.guaranteedSimpleCombos || 2)) return;
       const ids = combo.requiresCards || [];
@@ -269,6 +277,7 @@
       board: emptyBoard(),
       graveyard: [],
       passed: false,
+      cardsPlayedThisRound: 0,
       roundWins: 0,
       roundBoosts: emptyBoosts()
     };
@@ -982,8 +991,6 @@
         return countType(board, "space") >= 2 && countType(board, "text") >= 2 ? 3 : 0;
       case "ancestorSociety":
         return ROW_ORDER.every((row) => board[row].length > 0) ? 2 : 0;
-      case "managementResidence":
-        return hasCard(board, "ancestorSociety") || hasCard(board, "familyAssembly") ? 2 : 0;
       case "phoenixEye":
         return hasCard(board, "ritualHall") || hasCard(board, "rearHall") ? 2 : 0;
       case "stepBeam":
@@ -995,7 +1002,7 @@
       case "plainBackPainting":
         return hasCard(board, "rearBracketPainting") || hasCard(board, "beamBlock") ? 2 : 0;
       case "familyAssembly":
-        return hasCard(board, "managementResidence") || hasCard(board, "ancestorSociety") ? 2 : 0;
+        return hasCard(board, "ancestorSociety") ? 2 : 0;
       case "banquet":
         return hasCard(board, "forecourt") ? 2 : 0;
       case "childhoodPlay":
@@ -1443,6 +1450,7 @@
 
     const before = evaluateBoard(side);
     const [card] = actor.hand.splice(index, 1);
+    actor.cardsPlayedThisRound += 1;
     if (side === "player") {
       state.selectedHandCardUid = null;
       state.lastHandClick = { uid: null, time: 0 };
@@ -1705,6 +1713,12 @@
 
   function aiShouldPass() {
     const difficulty = state.selectedDifficulty;
+    // A fresh round must include a card play whenever a card is available.
+    // Retain tactical PASS only after entering the round, so the AI can conserve resources.
+    if (difficulty === "hard") {
+      if (state.ai.hand.length === 0) return !canUseLeader("ai");
+      if (state.ai.cardsPlayedThisRound === 0) return false;
+    }
     const aiScore = evaluateBoard("ai").total;
     const playerScore = evaluateBoard("player").total;
     const diff = aiScore - playerScore;
@@ -1736,13 +1750,11 @@
     const best = hardBestImmediateOutcome();
     const bestDelta = best?.outcome.delta || 0;
     const canRecoverEfficiently = diff < 0 && diff + bestDelta > 0;
-
-    if (state.ai.roundWins === 1 && diff >= 0 && aiHand <= playerHand + 1) return true;
+    // A tie is not a secured lead; never pass just because one round was won.
     if (diff >= 8 && aiHand <= playerHand + 1) return true;
     if (diff >= 4 && aiHand + 2 < playerHand) return true;
-    if (aiHand <= 1 && diff >= -2) return true;
+    if (aiHand <= 1 && diff > 0) return true;
     if (state.round === 1 && diff <= -16 && aiHand <= playerHand && !canRecoverEfficiently) return true;
-    if (state.round === 2 && state.player.roundWins === 0 && diff <= -20 && aiHand + 1 < playerHand) return true;
     return false;
   }
 
@@ -1823,7 +1835,7 @@
       return;
     }
 
-    if (aiShouldUseLeader()) {
+    if (aiShouldUseLeader() || (state.ai.hand.length === 0 && canUseLeader("ai"))) {
       state.aiThinking = false;
       useLeader("ai");
       return;
@@ -1901,6 +1913,7 @@
       actor.graveyard.push(...allCards(actor.board));
       actor.board = emptyBoard();
       actor.passed = false;
+      actor.cardsPlayedThisRound = 0;
       actor.roundBoosts = emptyBoosts();
     });
 
